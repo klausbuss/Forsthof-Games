@@ -1,0 +1,554 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Gäste im Forsthof</title>
+<meta name="robots" content="noindex,nofollow">
+<meta name="referrer" content="no-referrer">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="schrift/schrift.css">
+<style>
+:root{color-scheme:light dark;
+--lake:light-dark(#1d56a6,#0d2f61);--grass:light-dark(#cfe0a4,#24361f);--paper:light-dark(#fff,#161b1d);--ink:light-dark(#17211c,#eef2ec);
+--soft:light-dark(#56625a,#a9b5ac);--line:light-dark(#d5dbd3,#38423d);--wall:light-dark(#3b2b22,#d2bda9);--room:light-dark(#fff,#1d2624);
+--other:light-dark(#ece7dc,#2a302d);--wood:light-dark(#d9a86a,#7c5a34);--hatch:repeating-linear-gradient(135deg,var(--other) 0 6px,var(--line) 6px 9px);--roof:light-dark(#c3ad9a,#43382f);--red:light-dark(#b9281f,#c93c31);--redink:light-dark(#b9281f,#ff9087);--pick:light-dark(#1d56a6,#2f74cf);--link:light-dark(#1d56a6,#8dbcff)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.5 "Source Sans 3",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Zilla Slab",Rockwell,serif;line-height:1.08;margin:0}
+h1{font-size:clamp(32px,5vw,46px)}h2{font-size:28px}h3{font-size:20px}p{margin:0}
+.band{padding-inline:max(4vw,16px)}.in{max-width:1240px;margin:auto}
+button,input,textarea,select{font:inherit;color:inherit}
+button{cursor:pointer;min-height:44px;border:1px solid var(--line);background:var(--paper);border-radius:8px;padding:8px 14px;font-weight:600}
+:focus-visible{outline:3px solid #f2b51d;outline-offset:2px}
+button.go{background:var(--red);border-color:var(--red);color:#fff}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}.push{margin-left:auto}
+.soft{color:var(--soft)}.warn{color:var(--redink);font-weight:600}
+[hidden]{display:none!important}
+header{background:var(--lake);color:#fff;padding-block:22px 6px}
+header button:not(.go),header input{background:#ffffff1f;border:1px solid #ffffff66;color:#fff;border-radius:8px}
+header input{display:block;min-height:44px;padding:6px 10px;color-scheme:dark;width:160px}header select{width:auto;color:#fff;background:var(--lake);border-color:#ffffff66}
+.when{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end;margin-top:14px}.when label{font-size:15px;font-weight:600}
+.house button.part{box-shadow:inset 0 0 0 2px var(--red)}.house button em{margin-top:auto;display:flex;height:9px;flex:none;border-radius:2px;overflow:hidden;background:light-dark(#dfe5da,#45504a)}.house button em i{position:static;transform:none;flex:1;background:none}.house button em .on{background:var(--red)}.house button.busy em{display:none}
+#mgrid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;margin-top:8px;text-align:center;font-size:14px}#mgrid button{padding:0;min-height:44px;font-weight:400}#mgrid .on{background:var(--red);color:#fff;border-color:var(--red)}#mgrid .sh{background:var(--hatch)}#mgrid .now{font-weight:700;outline:2px solid var(--link);outline-offset:-2px}#mgrid .now.on{outline-color:#fff}
+.gap{color:var(--soft)}#sold{margin-top:14px}#sold summary{min-height:44px;padding-top:10px;cursor:pointer;font-weight:600}
+.stayrow{margin-top:10px}.stayrow button:first-child{flex:1 1 200px;text-align:left}#sl span,#soldl span{display:block;font-weight:400}#sl>p{margin-top:12px}#sclose,.shutrow button{flex:none}.shutrow{margin-top:10px;flex-wrap:nowrap}#sform{margin-top:20px;border-top:1px solid var(--line);padding-top:16px}.opt{display:flex;align-items:center;gap:10px;min-height:44px}.opt input{width:22px;height:22px;accent-color:var(--pick)}
+.house button.shut{background:var(--hatch);color:var(--ink);box-shadow:inset 0 0 0 2px var(--soft)}.house button em .sh{background:var(--soft)}
+.g .bar.block{height:44px;background:var(--hatch);color:var(--ink);z-index:0;border-radius:0;font-weight:400}
+#sum{font-size:20px;font-weight:600;margin-top:14px}#moves{margin-top:2px}
+#stage{background:var(--grass);padding-bottom:28px}
+#shore{display:block;width:100%;height:74px;background:var(--grass)}
+.plans{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,360px),1fr));gap:22px 30px}
+.floor h3{margin-bottom:6px;display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}.floor h3 span{font:14px "Source Sans 3",sans-serif}
+.floor{container-type:inline-size}@container (max-width:470px){.house i.x{display:none}}
+.house{position:relative;aspect-ratio:1/.72}
+.house svg{position:absolute;inset:0;width:100%;height:100%}
+.house i{position:absolute;transform:translate(-50%,-50%);font-style:normal;font-size:13px;line-height:1.1;color:light-dark(#4b463c,#b9beb4);text-align:center;pointer-events:none}
+.house button{position:absolute;border:0;border-radius:3px;padding:5px 6px;min-height:0;text-align:left;display:flex;flex-direction:column;overflow:hidden;background:var(--room);font-weight:400;font-size:14px;line-height:1.15;box-shadow:inset 0 0 0 2px var(--link)}
+.house button b{font-size:14px}.house button span{overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
+@container (max-width:470px){.house button,.house button b{font-size:13px}.house button{padding:4px 3px}}
+.house button.busy{background:var(--red);color:#fff;box-shadow:none}
+.house button.sel{background:var(--pick);color:#fff;box-shadow:none}
+.house button.off{background:var(--other);color:var(--soft);box-shadow:none}
+.sides{display:flex;justify-content:space-between;font-weight:600;font-size:15px;margin-top:6px}
+section.band{padding-block:34px}
+#cal{overflow-x:auto;margin-top:14px;border-block:1px solid var(--line)}
+.g{display:grid;position:relative;width:max-content;min-width:100%}
+.g>*{border-bottom:1px solid var(--line);height:46px}
+.g .n{max-width:190px;position:sticky;left:0;z-index:2;background:var(--paper);font-size:14px;line-height:1.15;display:flex;flex-direction:column;justify-content:center;padding-right:8px;border-right:1px solid var(--line)}
+.g .d{border:0;border-bottom:1px solid var(--line);border-radius:0;padding:2px 0;font-size:14px;line-height:1.2;text-align:center;font-weight:400}
+.g .d.we,.g .c.we{background:light-dark(#eef3e2,#1f2a20)}.g .d.on{background:var(--lake);color:#fff;font-weight:700}
+.g .bar{width:0;min-width:100%;height:32px;min-height:0;align-self:center;z-index:1;border:0;background:var(--red);color:#fff;font-size:14px;padding:0 8px;text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;border-radius:5px}
+.g .bar.dbl{height:21px;font-size:13px;line-height:21px;padding:0 6px}.dbl.a{align-self:start!important;margin-top:1px}.dbl.b{align-self:end!important;margin-bottom:1px}
+select,.f input,.f textarea,#q{width:100%;min-height:44px;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--paper)}
+#q{width:220px}#view,#span{width:auto}
+.guest{display:grid;grid-template-columns:1.3fr 1.2fr 2fr;gap:4px 22px;width:100%;text-align:left;font-weight:400;border:0;border-top:1px solid var(--line);border-radius:0;padding:14px 4px}
+.guest:hover{background:light-dark(#f3f6ec,#1e2624)}
+.guest b{font-size:18px;display:block}.guest span{display:block}
+#more{background:light-dark(#fff3cf,#443814);padding:10px 14px;border-radius:8px;margin-bottom:12px}#more p{flex:1 1 220px}
+#empty{padding:26px 0;border-top:1px solid var(--line);max-width:60ch}
+#open{background:var(--paper);border-radius:12px;padding:16px;margin-bottom:24px}#open p{margin:4px 0 10px}
+#olist{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,330px),1fr));gap:12px 24px}
+.o{border-top:1px solid var(--line);padding-top:12px}
+.grip{display:flex;align-items:center;gap:10px;min-height:46px;padding:6px 12px;background:var(--pick);color:#fff;border-radius:8px;font-weight:700;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;overflow-wrap:anywhere}
+.grip::before{content:"";flex:none;width:12px;height:20px;background:radial-gradient(circle,#fff 2px,#0000 2.4px) 0 0/6px 7px}
+.o p{font-size:15px;margin:6px 0!important}
+#ghost{position:fixed;left:0;top:0;z-index:20;pointer-events:none;max-width:240px;box-shadow:0 6px 18px #0006}
+.house button.hit{outline:4px solid #f2b51d;outline-offset:0;z-index:2}
+#vdlg{width:min(1100px,calc(100vw - 20px))}#vdlg[open]{display:flex}#vform{display:flex;flex-direction:column;gap:10px;flex:1;max-height:calc(100dvh - 20px)}
+.vtop label{font-weight:600;font-size:15px}.vtop input[type=date]{display:block;width:150px;min-height:44px;padding:6px 8px;border:1px solid var(--line);border-radius:8px;background:var(--paper)}
+#vform .vtop{align-items:flex-end}.vtop .chk{flex:1 1 240px}.vtop select{display:block}
+.fx{all:unset;box-sizing:border-box;display:block;width:100%;cursor:pointer}.fx:focus-visible{outline:3px solid #f2b51d}.pin{color:var(--link)}.fx.on .pin{font-weight:700;color:var(--ink)}
+#vgrid{overflow:auto;flex:1 1 auto;min-height:180px;border:1px solid var(--line);border-radius:8px}
+#vgrid table{border-collapse:separate;border-spacing:0;font-size:14px;line-height:1.15}#vgrid th{background:var(--paper);text-align:left;font-weight:400;padding:4px 6px;border-bottom:1px solid var(--line);vertical-align:top}
+#vgrid th b,#vgrid th span{display:block}#vgrid th b{overflow-wrap:anywhere;hyphens:auto}#vgrid thead th{position:sticky;top:0;z-index:2;width:92px;min-width:92px}#vgrid th:first-child{position:sticky;left:0;z-index:1;width:124px;min-width:124px;border-right:1px solid var(--line)}#vgrid thead th:first-child{z-index:3}
+#vgrid th.no b{color:var(--redink)}#vgrid td{padding:2px;border-bottom:1px solid var(--line);height:44px}
+#vgrid td button{display:block;width:100%;height:44px;min-height:0;padding:0;border:1px solid var(--line);border-radius:5px;font-size:13px}
+#vgrid .new,.key .new{background:var(--pick);color:#fff}#vgrid .was,.key .was{background:var(--red);color:#fff}#vgrid .full,.key .full{background:repeating-linear-gradient(135deg,var(--other) 0 5px,var(--line) 5px 7px);border-color:#0000}
+.key{font-size:14px}.key i{display:inline-block;width:14px;height:14px;border-radius:3px;margin:0 5px 0 8px;vertical-align:-2px}.key i:first-child{margin-left:0}
+dialog{border:0;border-radius:14px;padding:0;width:min(720px,calc(100vw - 20px));max-height:calc(100dvh - 20px);background:var(--paper);color:var(--ink)}
+dialog::backdrop{background:#0009}
+dialog form{padding:20px}.f{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:16px 0}
+.f label{font-weight:600;font-size:15px}.w2{grid-column:span 2}.w4{grid-column:1/-1}
+.pickbox{background:var(--grass);padding:12px;border-radius:10px}.pickbox .plans{grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr));gap:12px}
+.foot{z-index:3;position:sticky;bottom:0;background:var(--paper);padding:12px 0;margin-top:12px;border-top:1px solid var(--line)}
+#msg{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);background:var(--ink);color:var(--paper);padding:8px 8px 8px 16px;border-radius:10px;display:flex;gap:12px;align-items:center;z-index:9;width:max-content;max-width:calc(100vw - 24px);min-height:48px}
+#msg button{background:none;border-color:currentColor;min-height:40px}
+@media(max-width:600px){.guest{grid-template-columns:1fr}.f{grid-template-columns:repeat(2,minmax(0,1fr))}.w2{grid-column:1/-1}.house{aspect-ratio:1/.95}.house button{font-size:13px;padding:4px}.house button b{font-size:13px}.house i.x{display:none}#q{width:100%}.push{margin-left:0}dialog form{padding:16px}.g .n{width:118px;font-size:13px}.foot{margin-inline:-16px;padding-inline:16px}.vtop input[type=date]{width:138px}.when{display:grid;grid-template-columns:44px minmax(0,1fr) minmax(0,1fr) 44px;gap:8px}.when input{width:100%;padding-inline:6px}.when select,#spread{grid-column:span 2;width:100%;padding-inline:8px}#vdlg h2{font-size:24px}#vform{gap:8px}#vform button{padding-inline:11px}#vform .fx{padding:0}#vform .key{font-size:13px;line-height:1.35}#vgrid table{font-size:13px}#vgrid thead th{width:66px;min-width:66px;padding:4px}#vgrid th:first-child{width:92px;min-width:92px}.pickbox{margin-inline:-16px;padding:10px 8px;border-radius:0}.pickbox .house button{padding:4px 3px}}
+.pickbox .house i.x{display:none}.pickbox .house{aspect-ratio:1/.95}.pickbox .house button{font-size:13px;padding:4px}
+</style>
+<link rel="icon" href="icon.png">
+<link rel="apple-touch-icon" href="icon.png">
+<meta name="apple-mobile-web-app-title" content="Gäste">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<script src="speicher.js"></script>
+</head>
+<body>
+<header class="band"><div class="in">
+<div class="row"><h1>Gäste im Forsthof</h1><button class="go push" id="add">Gast eintragen</button></div>
+<div class="when"><button id="prev" aria-label="Zeitraum zurück">‹</button><label>Von<input type="date" id="day"></label><label>Bis<input type="date" id="till"></label><button id="next" aria-label="Zeitraum weiter">›</button>
+<select id="quick" aria-label="Zeitraum schnell wählen"><option value="">Schnellwahl</option><option value="1">Heute Nacht</option><option value="we">Wochenende</option><option value="7">Nächste 7 Nächte</option><option value="all">Alle kommenden Gäste</option></select><button id="spread">Zimmer optimieren</button></div>
+<p id="sum" aria-live="polite">Gästeliste wird geladen …</p><p id="moves"></p>
+</div></header>
+<div id="stage">
+<svg id="shore" viewBox="0 0 1200 74" preserveAspectRatio="none" aria-hidden="true"><path d="M0 0H1200V38C1080 66 960 30 800 44S560 66 420 42 140 60 0 34Z" fill="var(--lake)"/><path d="M0 34C140 60 280 20 420 42S640 58 800 44 1080 66 1200 38" fill="none" stroke="#fff" stroke-opacity=".55" stroke-width="3" vector-effect="non-scaling-stroke"/><path d="M588 8h24v66h-24z" fill="var(--wood)"/><path d="M588 18h24M588 28h24M588 38h24M588 48h24M588 58h24M588 68h24" stroke="var(--wall)" stroke-opacity=".5" vector-effect="non-scaling-stroke"/></svg>
+<div class="band"><div class="in"><section id="open" hidden aria-labelledby="ot"><div class="row"><h2 id="ot">Noch ohne Zimmer</h2><button class="go push" id="auto">Verteilung vorschlagen</button></div>
+<p>Ziehe einen Namen auf ein freies Zimmer im Plan oder wähle das Zimmer im Menü.</p><div id="olist"></div></section><div class="plans" id="plan"></div>
+<p style="margin-top:14px">In jedem Plan liegt oben der See und unten der Hauseingang. Rot ist belegt, weiß ist frei. Bei mehreren Nächten zeigt ein Balken im Zimmer, welche davon belegt sind. Schraffiert ist gesperrt. Tippe auf ein Zimmer, um es zu belegen, zu sperren oder den Gast zu öffnen.</p></div></div>
+</div>
+<section class="band"><div class="in">
+<div class="row"><h2>Belegung</h2><select id="span" class="push" aria-label="Wie viel im Kalender"><option value="0">Gewählter Zeitraum</option><option value="14">2 Wochen</option><option value="28">4 Wochen</option><option value="56">8 Wochen</option></select></div>
+<div id="cal" tabindex="0" aria-label="Belegungskalender"></div></div></section>
+<section class="band" style="padding-top:0"><div class="in">
+<div class="row" style="margin-bottom:14px"><h2>Gästeliste</h2><select id="view" class="push" aria-label="Welche Gäste"><option value="next">Jetzt und demnächst</option><option value="span">Gewählter Zeitraum</option><option value="past">Vergangene</option><option value="all">Alle</option></select><input id="q" type="search" placeholder="Name suchen" aria-label="Name suchen"><button id="copy">Liste kopieren</button><button id="names">Zimmer benennen</button></div>
+<div id="more" class="row" hidden><p></p><button>Alle kommenden Gäste zeigen</button></div><div id="list"></div><p id="empty" hidden></p></div></section>
+<section class="band" style="padding-top:0"><div class="in"><h2>Sichern und übertragen</h2>
+<p style="margin:8px 0 14px;max-width:65ch">Diese Liste liegt nur auf diesem Gerät. Andere Geräte sehen sie nicht. Sichere sie nach Änderungen als Datei. Mit der Datei kommt die Liste auch auf ein anderes Gerät.</p>
+<p id="b-ios" style="margin:0 0 14px;max-width:65ch">Auf dem iPhone: Lege die Seite über das Teilen-Menü auf den Home-Bildschirm und öffne sie immer von dort. In Safari kann die Liste nach sieben Tagen ohne Nutzung gelöscht werden.</p>
+<div class="row"><button id="b-save">Sicherung speichern</button><button id="b-load">Sicherung laden</button><input id="b-file" type="file" accept=".json,application/json" hidden></div>
+<div id="b-ask" hidden style="margin-top:14px"><p id="b-q"></p><div class="row" style="margin-top:10px"><button class="go" id="b-yes">Liste ersetzen</button><button id="b-no">Abbrechen</button></div></div>
+<div class="row" style="margin-top:14px"><p id="b-msg" role="status"></p><button id="b-undo" hidden>Rückgängig</button></div><p id="b-imp" style="margin-top:28px"><a href="../">Impressum auf der Startseite</a></p></div></section>
+
+<dialog id="dlg" aria-labelledby="dt"><form id="form" novalidate>
+<h2 id="dt">Gast eintragen</h2>
+<div class="f">
+<label class="w4">Name oder Namen<input id="f-name" autocomplete="off" maxlength="120"></label>
+<label class="w2">Anreise<input id="f-from" type="date"></label><label class="w2">Uhrzeit, falls bekannt<input id="f-ft" type="time"></label>
+<label class="w2">Abreise<input id="f-to" type="date"></label><label class="w2">Uhrzeit, falls bekannt<input id="f-tt" type="time"></label>
+<label class="w2">Personen<input id="f-pers" type="number" min="1" max="40" inputmode="numeric"></label><label class="w2">Benötigte Zimmer<input id="f-need" type="number" min="0" max="10" inputmode="numeric"></label>
+<label class="w4">Notiz<textarea id="f-note" rows="2" maxlength="600"></textarea></label></div>
+<h3>Zimmer auswählen</h3><p class="soft">Jedes Zimmer hat 2 Betten.</p><p id="picked" style="margin:4px 0 10px" aria-live="polite"></p>
+<div class="pickbox"><div class="plans" id="pick"></div></div>
+<div class="foot"><p id="err" class="warn" role="alert"></p><div class="row"><button class="go" id="save">Speichern</button><button type="button" id="cancel">Abbrechen</button><button type="button" id="del" class="push">Löschen</button></div></div>
+</form></dialog>
+<dialog id="vdlg" aria-labelledby="vt"><form id="vform"><div class="row"><h2 id="vt" tabindex="-1" autofocus style="outline:0">Zimmer verteilen</h2><button type="button" id="vcancel" class="push" style="margin-left:auto">Abbrechen</button></div>
+<div class="row vtop"><label>Von<input type="date" id="v-a"></label><label>Bis<input type="date" id="v-b"></label><label class="chk">Was darf sich ändern?<select id="v-mode"><option value="all">Alles optimieren</option><option value="need">Wechsel nur bei Platzmangel</option><option value="add">Nur fehlende Zimmer ergänzen</option></select></label></div>
+<p id="vsum" aria-live="polite"></p>
+<div id="vgrid" tabindex="0" aria-label="Personen und Zimmer"></div>
+<p class="key"><i class="new"></i>neu <i class="was"></i>schon eingetragen <i class="full"></i>belegt oder gesperrt. Feld antippen: Zimmer ändern. Name antippen: Zimmer festhalten oder freigeben.</p>
+<p id="verr" class="warn" role="alert"></p><div class="row"><button class="go" id="vgo">Übernehmen</button><button type="button" id="vnew">Neu vorschlagen</button></div></form></dialog>
+<dialog id="sdlg" aria-labelledby="st"><div style="padding:20px"><div class="row" style="flex-wrap:nowrap;align-items:flex-start"><h2 id="st" tabindex="-1" autofocus style="outline:0;font-size:24px"></h2><button type="button" id="sclose" class="push">Schließen</button></div>
+<div class="row" style="margin-top:14px;flex-wrap:nowrap"><button type="button" id="mprev" aria-label="Voriger Monat">‹</button><b id="mname" style="flex:1;text-align:center" aria-live="polite"></b><button type="button" id="mnext" aria-label="Nächster Monat">›</button></div>
+<div id="mgrid"></div><p class="soft" style="font-size:14px;margin-top:6px">Rot ist belegt, schraffiert gesperrt, jeweils für die Nacht ab diesem Tag. Tippe auf einen freien Tag, um jemanden einzutragen.</p>
+<div class="row" style="margin-top:12px"><button type="button" class="go" id="snew">Gast eintragen</button><button type="button" id="sopen">Zimmer sperren</button></div>
+<div id="sform" hidden><h3>Zimmer sperren</h3><label class="opt"><input type="radio" name="sk" id="s-ever">Bis auf Weiteres</label><label class="opt"><input type="radio" name="sk" id="s-span">Für einen Zeitraum</label>
+<div class="f" id="sdates" style="margin:6px 0"><label class="w2">Von<input type="date" id="s-from"></label><label class="w2">Bis<input type="date" id="s-to"></label></div>
+<div class="f" style="margin:6px 0 14px"><label class="w4">Grund, falls gewünscht<input id="s-note" maxlength="80" autocomplete="off"></label></div><button type="button" class="go" id="sgo">Sperren</button></div>
+<p id="serr" class="warn" role="alert"></p>
+<h3 style="margin-top:18px">Alle Belegungen</h3><div id="sl"></div><details id="sold"><summary></summary><div id="soldl"></div></details></div></dialog>
+<dialog id="rdlg" aria-labelledby="rt"><form id="rform"><h2 id="rt">Zimmer benennen</h2><p class="soft" style="margin-top:6px">Der Name erscheint im Plan. Ein leeres Feld nimmt wieder den Namen aus dem Grundriss.</p><div class="f" id="rf"></div><div class="foot row"><button class="go">Speichern</button><button type="button" id="rcancel">Abbrechen</button></div></form></dialog>
+<div id="msg" role="status" hidden><span></span><button hidden>Rückgängig</button></div>
+
+<script>
+{
+// ---- Haus: Lage in einem Raster 1000 x 700, vereinfacht nach dem Grundriss ----
+const ROOMS=[
+{id:'l-eg-see',f:0,b:[0,110,210,220],plan:'Gast 1',pos:'Links unten, Seeseite',k:'Links unten, See'},
+{id:'l-eg-hof',f:0,b:[0,430,210,190],plan:'Gast 2',pos:'Links unten, Eingangsseite',k:'Links unten, Eingang'},
+{id:'l-og-balkon-l',f:1,b:[0,110,190,210],plan:'Zimmer 2',pos:'Links, erster Stock, Balkon, linkes Zimmer',k:'Links 1. Stock, Balkon links'},
+{id:'l-og-balkon-r',f:1,b:[190,110,190,240],plan:'Zimmer 3',pos:'Links, erster Stock, Balkon, rechtes Zimmer',k:'Links 1. Stock, Balkon rechts'},
+{id:'l-og-hof',f:1,b:[0,430,210,190],plan:'Zimmer 1',pos:'Links, erster Stock, Eingangsseite',k:'Links 1. Stock, Eingang'},
+{id:'l-og-galerie',f:1,b:[380,190,170,350],plan:'Galerie',pos:'Links, erster Stock, Galerie, optional',k:'Links 1. Stock, optional'},
+{id:'r-eg-see',f:0,b:[790,110,210,200],plan:'Gast 1',pos:'Rechts unten, Seeseite',k:'Rechts unten, See'},
+{id:'r-eg-hof',f:0,b:[600,410,200,210],plan:'Gast 2',pos:'Rechts unten, Eingangsseite',k:'Rechts unten, Eingang'},
+{id:'r-og-hof-l',f:1,b:[640,410,180,210],plan:'Zimmer 2',pos:'Rechts, erster Stock, Eingangsseite, linkes Zimmer',k:'Rechts 1. Stock, Eingang links'},
+{id:'r-og-hof-r',f:1,b:[820,410,180,210],plan:'Zimmer 1',pos:'Rechts, erster Stock, Eingangsseite, rechtes Zimmer',k:'Rechts 1. Stock, Eingang rechts'},
+{id:'r-dg-see',f:2,b:[690,110,220,230],plan:'Raum 1',pos:'Rechts, Dachgeschoss, Seeseite',k:'Rechts Dach, See'}];
+const R=Object.fromEntries(ROOMS.map(r=>[r.id,r]));
+const FL=[{t:'Erdgeschoss',
+ out:'M0 110H400V130H600V110H1000V620H600V600H400V620H0Z',
+ deck:[[0,30,400,80],[600,30,400,80]],
+ walls:'M210 110V330H0M210 350H400M400 110V620M0 430H210V620M290 350V440M210 460H400M600 110V620M790 110V310H1000M600 390H800V620M400 440H600M460 440V600M540 440V600M800 460H1000M900 460V620M400 345H480V440',
+ stair:[[0,335,120,90],[880,315,120,90]],
+ win:'M60 110H150M250 110H350M430 130H570M650 110H740M840 110H950M50 620H160M650 620H740M480 600H520',
+ lab:[[305,225,'Wohnen'],[500,240,'Halle'],[440,395,'Küche',1],[500,520,'Diele'],[250,400,'Flur',1],[345,400,'Bad',1],[305,540,'Haus-<br>wirtschaft',1],[695,250,'Wohnen'],[840,430,'Flur',1],[850,540,'Bad'],[950,540,'Heizung',1],[200,70,'Terrasse'],[800,70,'Terrasse'],[500,660,'▲ Eingang']]},
+{t:'Erster Stock',
+ out:'M0 110H380V190H640V110H1000V620H640V540H380V620H0Z',
+ deck:[[0,40,380,70],[640,40,360,70]],
+ walls:'M190 110V320M0 320H190M190 350H380M380 110V620M0 430H210V620M210 400H380M550 190V540M640 110V620M640 320H1000M830 110V320M640 410H1000M820 410V620',
+ stair:[[0,335,110,90],[890,325,110,80]],
+ win:'M40 110H150M225 110H345M420 190H610M50 620H160M240 620H350M680 110H790M870 110H960M680 620H780M860 620H960',
+ lab:[[150,375,'Flur',1],[295,510,'Bad'],[190,75,'Balkon'],[820,75,'Balkon'],[595,365,'Atelier',1],[735,215,'Zimmer 3',1],[915,215,'Bad'],[760,365,'Flur',1]]},
+{t:'Dachgeschoss',
+ out:'M0 110H400V190H600V110H1000V620H600V540H400V620H0Z',roof:'M90 110H310V620H90ZM690 110H910V620H690Z',
+ deck:[],walls:'M90 110H310V620H90ZM690 110H910V620H690ZM90 340H310M90 460H310M690 340H910M690 460H910',
+ stair:[[220,355,85,90],[695,355,85,90]],win:'M155 110H245M755 110H845M155 620H245M755 620H845',
+ lab:[[200,225,'Raum'],[155,400,'Flur',1],[200,540,'Bad'],[845,400,'Flur',1],[800,540,'Raum'],[500,365,'Dach']]}];
+const EVER='9999-12-31'; // Ende einer Sperre ohne Enddatum
+const BEDS=2; // Betten je Zimmer
+const beds=p=>Math.ceil(p/BEDS);
+const tight=(g,n)=>n>0&&n>=g.need&&g.persons>n*BEDS?`${g.persons} Personen, aber nur ${n*BEDS} Betten`:'';
+const $=i=>document.getElementById(i), DAY=864e5;
+const p2=n=>String(n).padStart(2,'0');
+const ut=s=>{const[a,b,c]=s.split('-').map(Number);return Date.UTC(a,b-1,c)};
+const iso=t=>new Date(t).toISOString().slice(0,10);
+const addD=(s,n)=>iso(ut(s)+n*DAY);
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+p2(d.getMonth()+1)+'-'+p2(d.getDate())};
+const fmt=(s,o={weekday:'short',day:'numeric',month:'short'})=>new Intl.DateTimeFormat('de-DE',{...o,timeZone:'UTC'}).format(ut(s));
+const ok=s=>/^\d{4}-\d\d-\d\d$/.test(s||'')&&!isNaN(ut(s));
+const nights=g=>Math.round((ut(g.to)-ut(g.from))/DAY);
+const len=()=>Math.round((ut(till)-ut(day))/DAY);
+const pl=(n,a,b)=>n+' '+(n===1?a:b);
+const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
+let guests=[],shuts=[],rooms={},db=null,loaded=false,failed=false,day=today(),till=addD(day,1),edit=null,sel=new Set();
+const rname=id=>rooms[id]?.name||R[id].plan;
+const longName=id=>R[id].pos+(rooms[id]?.name?' ('+rooms[id].name+')':R[id].plan==='Galerie'?'':' ('+R[id].plan+' im Grundriss)');
+const shutIn=(id,a,b)=>shuts.filter(x=>x.room===id&&x.from<b&&x.to>a);
+const shutText=x=>(x.to===EVER?'gesperrt bis auf Weiteres':'gesperrt '+fmt(x.from)+' bis '+fmt(x.to))+(x.note?', '+x.note:'');
+const inRoom=(id,a,b,skip)=>guests.filter(g=>g.id!==skip&&g.rooms.includes(id)&&g.from<b&&g.to>a);
+
+function build(box,click){
+ const map={};
+ FL.forEach((F,i)=>{
+  const w=el('div','floor'),h=el('h3','',F.t),s=el('div','house');h.append(el('span'));
+  s.innerHTML=`<svg viewBox="0 0 1000 700" preserveAspectRatio="none" aria-hidden="true"><g vector-effect="non-scaling-stroke">${F.deck.map(([x,y,a,b])=>`<rect x="${x}" y="${y}" width="${a}" height="${b}" fill="var(--wood)"/><path d="${Array.from({length:Math.floor(a/20)},(_,k)=>`M${x+k*20} ${y}v${b}`).join('')}" stroke="var(--wall)" stroke-opacity=".22" vector-effect="non-scaling-stroke"/>`).join('')}</g>
+<path d="${F.out}" fill="${F.roof?'var(--roof)':'var(--other)'}"/>${F.roof?`<path d="${F.roof}" fill="var(--other)"/>`:''}${F.stair.map(([x,y,a,b])=>`<path d="${Array.from({length:8},(_,k)=>`M${x+k*a/8} ${y}v${b}`).join('')}" stroke="var(--wall)" stroke-opacity=".6" vector-effect="non-scaling-stroke"/>`).join('')}
+<path d="${F.walls}" fill="none" stroke="var(--wall)" stroke-width="2" vector-effect="non-scaling-stroke"/><path d="${F.out}" fill="none" stroke="var(--wall)" stroke-width="5" vector-effect="non-scaling-stroke"/><path d="${F.win}" fill="none" stroke="light-dark(#8fd0f5,#5aa7d6)" stroke-width="4" vector-effect="non-scaling-stroke"/></svg>`+
+  F.lab.map(([x,y,t,q])=>`<i class="${q?'x':''}" style="left:${x/10}%;top:${y/7}%">${t}</i>`).join('');
+  ROOMS.filter(r=>r.f===i).forEach(r=>{const b=el('button');b.type='button';const[x,y,a,c]=r.b;
+   b.style.cssText=`left:calc(${x/10}% + 4px);top:calc(${y/7}% + 4px);width:calc(${a/10}% - 8px);height:calc(${c/7}% - 8px)`;
+   b.append(el('b'),el('span'),el('em'));b.dataset.room=r.id;b.onclick=()=>click(r.id);s.append(b);map[r.id]=b});
+  w.append(h,s);const z=el('div','sides');z.append(el('span','','Linke Seite'),el('span','','Rechte Seite'));w.append(z);box.append(w);map['f'+i]=h.lastChild});
+ return map}
+const P=build($('plan'),id=>loaded?roomDlg(id):say('Die Gästeliste ist noch nicht geladen.'));
+const K=build($('pick'),id=>{const a=$('f-from').value,b=$('f-to').value;$('err').textContent='';
+ if(!sel.has(id)&&ok(a)&&ok(b)&&shutIn(id,a,b).length){$('err').textContent=longName(id)+' ist '+shutText(shutIn(id,a,b)[0])+'.';return}
+ sel.has(id)?sel.delete(id):sel.add(id);if(sel.size>(+$('f-need').value||0))$('f-need').value=sel.size;pickDraw();keep()});
+// Zimmeransicht: Monatskalender, alle Belegungen, Sperren und freien Zeiten eines Zimmers
+let card=null,month='';
+const upper=t=>t[0].toUpperCase()+t.slice(1);
+const byFrom=(a,b)=>a.from<b.from?-1:a.from>b.from?1:0;
+function roomDlg(id){
+ card=id;month=day.slice(0,7);const t=today(),all=guests.filter(g=>g.rooms.includes(id)).sort(byFrom),sh=shuts.filter(x=>x.room===id).sort(byFrom),now=[...all,...sh].filter(x=>x.to>t).sort(byFrom),old=all.filter(g=>g.to<=t).reverse();
+ $('st').textContent=longName(id);
+ const guest=(g,act)=>{const d=el('div','row stayrow'),b=el('button','',g.name),n=[pl(g.persons,'Person','Personen'),g.note].filter(Boolean).join(', ');b.type='button';b.append(el('span','',stay(g)),el('span','soft',n));b.onclick=()=>{$('sdlg').close();openG(g)};d.append(b);
+  if(act){const c=el('button','','Zimmer freimachen');c.type='button';c.setAttribute('aria-label','Zimmer freimachen: '+g.name);c.onclick=()=>clearRoom(g.id,id);d.append(c)}return d};
+ const lock=x=>{const d=el('div','row shutrow'),b=el('button','push','Freigeben');b.type='button';b.onclick=()=>unshut(x);d.append(el('span','',upper(shutText(x))),b);return d};
+ // Lücken ab heute zwischen den Einträgen nennen
+ const rows=[];let end=t;for(const x of now){if(x.from>end)rows.push(el('p','gap',`Frei: ${fmt(end)} bis ${fmt(x.from)}`));rows.push(x.room?lock(x):guest(x,true));if(x.to>end)end=x.to}
+ if(end!==EVER)rows.push(el('p','gap',end===t?'Ab heute frei, nichts geplant.':'Frei ab '+fmt(end)));
+ $('sl').replaceChildren(...rows);
+ $('sold').hidden=!old.length;$('sold').open=false;$('sold').firstChild.textContent=pl(old.length,'vergangener Aufenthalt','vergangene Aufenthalte');$('soldl').replaceChildren(...old.map(g=>guest(g,false)));
+ $('snew').hidden=shutIn(id,day,till).some(x=>x.from<=day&&x.to>=till);monthDraw();
+ $('sform').hidden=true;$('sopen').hidden=false;$('serr').textContent='';if(!$('sdlg').open){$('sdlg').showModal();$('sdlg').scrollTop=0}}
+function monthDraw(){
+ const a=month+'-01',n=new Date(Date.UTC(+month.slice(0,4),+month.slice(5),0)).getUTCDate(),lead=(new Date(ut(a)).getUTCDay()+6)%7,t=today();
+ $('mname').textContent=fmt(a,{month:'long',year:'numeric'});
+ $('mgrid').replaceChildren(...['Mo','Di','Mi','Do','Fr','Sa','So'].map(x=>el('span','soft',x)),...Array.from({length:n},(_,i)=>{
+  const d=addD(a,i),e=addD(d,1),gs=inRoom(card,d,e),sh=shutIn(card,d,e),b=el('button',(gs.length?'on':sh.length?'sh':'')+(d===t?' now':''),i+1);b.type='button';if(!i)b.style.gridColumn=lead+1;
+  b.setAttribute('aria-label',fmt(d,{weekday:'long',day:'numeric',month:'long'})+': '+(gs.length?gs.map(g=>g.name).join(', '):sh.length?'gesperrt':'frei'));b.title=gs.map(g=>g.name).join(', ');
+  b.onclick=()=>{if(!gs.length&&sh.length){$('serr').textContent=upper(shutText(sh[0]))+'.';return}const id=card;$('sdlg').close();if(gs.length)openG(gs[0]);else{openG(null,[id]);$('f-from').value=d;$('f-to').value=e;pickDraw();keep()}};return b}))}
+const turn=k=>{const d=new Date(Date.UTC(+month.slice(0,4),+month.slice(5)-1+k,1));month=iso(d.getTime()).slice(0,7);monthDraw()};
+$('mprev').onclick=()=>turn(-1);$('mnext').onclick=()=>turn(1);
+$('snew').onclick=()=>{const free=!shutIn(card,day,till).length;$('sdlg').close();openG(null,free?[card]:[])};
+$('sclose').onclick=()=>$('sdlg').close();
+$('sopen').onclick=()=>{$('s-'+(len()>1?'span':'ever')).checked=true;$('s-from').value=day;$('s-to').value=till;$('s-note').value='';$('sform').hidden=false;$('sopen').hidden=true;$('sdates').hidden=!$('s-span').checked};
+$('s-span').onchange=$('s-ever').onchange=()=>{$('sdates').hidden=!$('s-span').checked};
+$('sgo').onclick=async()=>{
+ const sp=$('s-span').checked,d={room:card,from:sp?$('s-from').value:today(),to:sp?$('s-to').value:EVER,note:$('s-note').value.trim()};
+ if(!ok(d.from)||!ok(d.to)||d.to<=d.from){$('serr').textContent='Das Ende muss nach dem Anfang liegen.';return}
+ const hit=inRoom(card,d.from,d.to).filter(g=>g.to>today()),ref=db.collection('sperren').doc();$('sgo').disabled=true;
+ try{await ref.set(d);$('sdlg').close();say(longName(d.room)+' ist gesperrt.'+(hit.length?' Dort noch eingetragen: '+hit.map(g=>g.name).join(', ')+'.':''),()=>ref.delete().catch(x=>say(bad(x))))}catch(x){$('serr').textContent=bad(x)}finally{$('sgo').disabled=false}};
+// Nur die Zuweisung löschen, der Gast bleibt in der Liste
+async function clearRoom(gid,room){
+ const g=guests.find(x=>x.id===gid);if(!g||assigning)return;assigning=true;
+ const q=await saveRooms([{id:gid,rooms:g.rooms.filter(x=>x!==room)}]);assigning=false;
+ if(q.e){$('serr').textContent=bad(q.e);return}
+ $('sdlg').close();say(`Zimmer freigemacht: ${rname(room)}. ${g.name} bleibt in der Gästeliste.`,undo(q.old))}
+async function unshut(x){const ref=db.collection('sperren').doc(x.id);
+ try{await ref.delete();$('sdlg').close();say(longName(x.room)+' ist wieder frei.',()=>ref.set({room:x.room,from:x.from,to:x.to,note:x.note}).catch(e=>say(bad(e))))}catch(e){$('serr').textContent=bad(e)}}
+
+let drag=null;
+// Zimmer im Zeitraum: frei, teilweise belegt (mit Balken je Nacht) oder durchgehend belegt
+function planDraw(){
+ const g=drag?.g,a=g?g.from:day,z=g?g.to:till,n=Math.round((ut(z)-ut(a))/DAY),per=FL.map(()=>[0,0]);let free=0,busy=0,closed=0;
+ for(const r of ROOMS){const gs=inRoom(r.id,a,z,g?.id),sh=shutIn(r.id,a,z),b=P[r.id],own=g?.rooms.includes(r.id),[h,t,bar]=b.children;per[r.f][1]++;
+  const on=Array.from({length:Math.min(n,366)},(_,i)=>{const d=addD(a,i),c=x=>x.from<=d&&x.to>d;return gs.some(c)?'on':sh.some(c)?'sh':''}),full=on.every(Boolean);
+  if(gs.length)busy++;if(sh.length)closed++;
+  if(!gs.length&&!own&&!sh.length){free++;per[r.f][0]++}
+  const who=[...gs].sort((x,y)=>x.from<y.from?-1:1).map(x=>x.name).join(gs.length>1&&n>1?', ':' + ');
+  b.className=own?'sel':!gs.length&&!sh.length?'':!full&&!g?'part':gs.length?'busy':'shut';h.textContent=rname(r.id);
+  t.textContent=own?'schon zugewiesen':[who,sh.length?'gesperrt'+(!gs.length&&sh[0].note?', '+sh[0].note:''):''].filter(Boolean).join(', ')||'frei';
+  bar.hidden=b.className!=='part';bar.replaceChildren(...(bar.hidden?[]:on.map(o=>el('i',o))));
+  b.setAttribute('aria-label',longName(r.id)+': '+(own||!gs.length&&!sh.length?t.textContent:(b.className==='part'?'teilweise frei, ':'')+[...gs.map(x=>'belegt von '+x.name+', '+stay(x)),...sh.map(shutText)].join('; ')));b.title=longName(r.id)}
+ per.forEach((q,i)=>P['f'+i].textContent=q[0]+' von '+q[1]+(g?' frei für '+g.name:n>1?' durchgehend frei':' Gästezimmern frei'));return{free,busy,closed}}
+const inSpan=()=>guests.filter(g=>g.from<till&&g.to>day);
+function draw(){
+ $('day').value=day;$('till').value=till;const n=len(),{free,busy,closed}=planDraw(),cl=closed?`, ${closed} gesperrt`:'';
+ if(loaded){
+  const li=(a,t)=>a.map(g=>g.name+(g[t]?' um '+g[t]:'')).join(', ');
+  if(n===1){$('sum').textContent=`Nacht von ${fmt(day)} auf ${fmt(till)}: ${busy} von ${ROOMS.length} Zimmern belegt${cl}`;
+   const ar=guests.filter(g=>g.from===day),ab=guests.filter(g=>g.to===day);
+   $('moves').textContent=[ar.length&&'Anreise: '+li(ar,'fromTime'),ab.length&&'Abreise: '+li(ab,'toTime')].filter(Boolean).join('. ')||'Keine An- oder Abreise an diesem Tag.'}
+  else{const gs=inSpan(),p=gs.reduce((x,g)=>x+g.persons,0),no=gs.filter(lack).length;
+   $('sum').textContent=`${n} Nächte: ${free} von ${ROOMS.length} Zimmern durchgehend frei${cl}`;
+   $('moves').textContent=gs.length?`${pl(gs.length,'Eintrag','Einträge')} mit ${pl(p,'Person','Personen')}.`+(no?` ${no===1?'Einem Eintrag fehlt':no+' Einträgen fehlt'} noch ein Zimmer.`:''):'In diesem Zeitraum kommt niemand.'}}
+ calDraw();listDraw();openDraw()}
+// Zeitraum setzen: von = erster Tag, bis = Abreisetag, mindestens eine Nacht, höchstens ein Jahr
+function setSpan(a,b){const was=len()>1;day=a;till=b>a?b:addD(a,1);if(len()>366)till=addD(day,366);
+ if(len()>1)$('view').value='span';else if(was&&$('view').value==='span')$('view').value='next';draw()}
+
+function calDraw(){
+ const own=!+$('span').value&&len()>1,n=own?len():+$('span').value||14,st=own?day:addD(day,-2),en=addD(st,n),g=el('div','g'),t=today();
+ g.style.gridTemplateColumns=`auto repeat(${n},minmax(34px,1fr))`;
+ const at=(e,c,r)=>{e.style.gridArea=`${r}/${c}`;g.append(e);return e};
+ at(el('div','n',fmt(st,{month:'long',year:'numeric'})),1,1);
+ for(let i=0;i<n;i++){const d=addD(st,i),wd=new Date(ut(d)).getUTCDay(),we=wd%6===0?' we':'';
+  const b=at(el('button','d'+we+(!own&&d>=day&&d<till?' on':'')),i+2,1);b.append(fmt(d,{weekday:'short'}),el('br'),d===t?el('b','',d.slice(8)+'.'):+d.slice(8)+(d.slice(8)==='01'?'.'+ +d.slice(5,7)+'.':'.'));
+  b.setAttribute('aria-label',fmt(d,{weekday:'long',day:'numeric',month:'long'})+(d===t?', heute':''));b.onclick=()=>setSpan(d,addD(d,1));
+  ROOMS.forEach((r,k)=>at(el('div','c'+we),i+2,k+2))}
+ ROOMS.forEach((r,k)=>{const h=at(el('div','n'),1,k+2);h.append(el('b','',r.k),el('span','soft',rname(r.id)));h.title=longName(r.id);
+  shutIn(r.id,st,en).forEach(x=>{const a=Math.max(0,(ut(x.from)-ut(st))/DAY),z=Math.min(n,(ut(x.to)-ut(st))/DAY),b=el('button','bar block',x.note||'gesperrt');b.style.gridArea=`${k+2}/${a+2}/${k+3}/${z+2}`;b.title=longName(r.id)+': '+shutText(x);b.setAttribute('aria-label',b.title);b.onclick=()=>roomDlg(r.id);g.append(b)});
+  const gs=inRoom(r.id,st,en).sort((a,b)=>a.from<b.from?-1:1);
+  gs.forEach((x,j)=>{const a=Math.max(0,(ut(x.from)-ut(st))/DAY),z=Math.min(n,(ut(x.to)-ut(st))/DAY);
+   const db2=gs.some(y=>y!==x&&y.from<x.to&&y.to>x.from);
+   const b=el('button','bar'+(db2?' dbl '+(j%2?'b':'a'):''),x.name);b.style.gridArea=`${k+2}/${a+2}/${k+3}/${z+2}`;b.title=x.name+', '+stay(x);b.onclick=()=>openG(x);g.append(b)})});
+ const sc=$('cal').scrollLeft;$('cal').replaceChildren(g);$('cal').scrollLeft=sc}
+const stay=g=>`${fmt(g.from)}${g.fromTime?', '+g.fromTime+' Uhr':''} bis ${fmt(g.to)}${g.toTime?', '+g.toTime+' Uhr':''}`;
+function shown(){const t=today(),v=$('view').value,q=$('q').value.trim().toLowerCase();
+ return guests.filter(g=>(q||v==='all'||(v==='span'?g.from<till&&g.to>day:v==='past'?g.to<t:g.to>=t))&&g.name.toLowerCase().includes(q)).sort((a,b)=>(a.from<b.from?-1:a.from>b.from?1:a.name.localeCompare(b.name))*(v==='past'?-1:1))}
+function status(g){const m=g.need-g.rooms.length;return m>0?(m===1?'Noch 1 Zimmer zuweisen':`Noch ${m} Zimmer zuweisen`):''}
+function listDraw(){
+ const a=shown(),t=today(),out=loaded&&$('view').value==='span'&&!$('q').value.trim()?guests.filter(g=>g.to>=t&&!(g.from<till&&g.to>day)).sort((x,y)=>x.from<y.from?-1:1):[];
+ $('more').hidden=!out.length;
+ $('more').firstChild.textContent=(out.length===1?'1 weiterer Eintrag liegt':out.length+' weitere Einträge liegen')+' außerhalb des gewählten Zeitraums: '+out.map(g=>g.name).join(', ')+'.';
+ $('list').replaceChildren(...a.map(g=>{const b=el('button','guest'),x=el('span'),y=el('span'),z=el('span');
+  x.append(el('b','',g.name),el('span','soft',pl(g.persons,'Person','Personen')+', braucht '+pl(g.need,'Zimmer','Zimmer')));
+  y.append(el('span','',stay(g)),el('span','soft',pl(nights(g),'Nacht','Nächte')));
+  g.rooms.forEach(r=>z.append(el('span','',longName(r))));if(status(g))z.append(el('span','warn',status(g)));
+  const tg=tight(g,g.rooms.length);if(tg)z.append(el('span','warn',tg));
+  const c=g.rooms.filter(r=>inRoom(r,g.from,g.to,g.id).length);if(c.length)z.append(el('span','warn','Doppelt belegt: '+c.map(rname).join(', ')));
+  const zu=g.rooms.filter(r=>shutIn(r,g.from,g.to).length);if(zu.length)z.append(el('span','warn','Gesperrt: '+zu.map(rname).join(', ')));
+  if(g.note)z.append(el('span','soft',g.note));b.append(x,y,z);b.onclick=()=>openG(g);return b}));
+ $('empty').hidden=!!a.length;
+ $('empty').textContent=!loaded?(failed?'Die Gästeliste ist gerade nicht erreichbar.':'Gästeliste wird geladen …'):guests.length?'Hier passt gerade kein Gast zur Auswahl.':'Noch niemand eingetragen. Tippe oben im Plan auf ein freies Zimmer oder auf „Gast eintragen“.'}
+
+// ---- Eingabe ----
+function openG(g,pre){
+ if(!loaded){say('Die Gästeliste ist noch nicht geladen.');return}
+ edit=g?g.id:null;sel=new Set(g?g.rooms:pre||[]);
+ $('f-name').value=g?.name||'';$('f-from').value=g?.from||day;$('f-to').value=g?.to||till;$('f-ft').value=g?.fromTime||'';$('f-tt').value=g?.toTime||'';
+ $('f-pers').value=g?.persons??1;$('f-need').value=g?.need??1;$('f-note').value=g?.note||'';showG();if(!g)$('f-name').focus()}
+function showG(){lastP=Math.round(+$('f-pers').value)||1;$('dt').textContent=edit?'Gast ändern':'Gast eintragen';$('del').hidden=!edit;delete $('del').dataset.sure;$('del').textContent='Löschen';$('err').textContent='';pickDraw();if(!$('dlg').open)$('dlg').showModal();$('dlg').scrollTop=0;keep()}
+function pickDraw(){
+ const a=$('f-from').value,b=$('f-to').value,v=ok(a)&&ok(b)&&a<b,free=[0,0,0];
+ for(const r of ROOMS){const o=v?inRoom(r.id,a,b,edit):[],e=K[r.id],s=sel.has(r.id),x=v&&shutIn(r.id,a,b).length;if(!o.length&&!x)free[r.f]++;
+  e.className=s?'sel':o.length?'busy':x?'shut':'';e.setAttribute('aria-pressed',s);e.firstChild.textContent=rname(r.id);
+  e.children[1].textContent=s?(o.length?'✓ auch '+o.map(g=>g.name).join(', '):x?'✓ gesperrt':'✓'):o.length?o.map(g=>g.name).join(', '):x?'gesperrt':'frei';e.setAttribute('aria-label',longName(r.id)+': '+(s?'gewählt':'')+(o.length?' belegt von '+o.map(g=>g.name).join(', '):x?' gesperrt':s?'':'frei'))}
+ free.forEach((n,i)=>K['f'+i].textContent=n+' frei');
+ const ids=ROOMS.filter(r=>sel.has(r.id)).map(r=>r.id),m=(+$('f-need').value||0)-ids.length;
+ $('picked').textContent=(ids.length?ids.map(longName).join('; ')+'.':'Noch kein Zimmer gewählt.')+(m>0?(m===1?' Es fehlt noch 1 Zimmer.':` Es fehlen noch ${m} Zimmer.`):'');
+ const h=tight({persons:+$('f-pers').value||1,need:+$('f-need').value||0},Math.max(ids.length,+$('f-need').value||0));if(h)$('picked').textContent+=' '+h+'.'}
+const vals=()=>Object.fromEntries(['name','from','to','ft','tt','pers','need','note'].map(k=>[k,$('f-'+k).value]));
+let snap=null;const keep=()=>{snap=$('dlg').open?{edit,sel:[...sel],v:vals()}:null};
+window.claude?.hot?.snapshot?.(()=>({day,till,form:snap,plan}));
+let lastP=1;
+$('form').addEventListener('input',e=>{if(e.target.id==='f-pers'){const n=Math.round(+e.target.value);if(n>0){if(+$('f-need').value===beds(lastP))$('f-need').value=Math.max(beds(n),sel.size);lastP=n}}
+ if(e.target.id==='f-from'&&ok($('f-from').value)&&!($('f-to').value>$('f-from').value))$('f-to').value=addD($('f-from').value,1);pickDraw();keep()});
+$('dlg').addEventListener('close',()=>{snap=null});
+let tm;function say(t,undo){const m=$('msg');m.firstChild.textContent=t;const b=m.lastChild;b.hidden=!undo;b.onclick=()=>{m.hidden=true;undo()};m.hidden=false;clearTimeout(tm);tm=setTimeout(()=>m.hidden=true,undo?9000:5000)}
+const bad=e=>e?.code==='queued'?'Gerade keine Verbindung. Die Änderung wird gesendet, sobald du wieder online bist. Lass die Seite so lange offen.':e?.code==='quota_exceeded'?'Der Speicher ist voll.':e?.code==='invalid_argument'?'Das konnte nicht gespeichert werden. Vielleicht darfst du hier nur lesen.':'Das Speichern hat nicht geklappt. Bitte versuche es noch einmal.';
+const body=({id,...x})=>x;
+$('form').onsubmit=async e=>{e.preventDefault();const v=vals(),er=t=>{$('err').textContent=t};
+ if(!v.name.trim())return er('Bitte einen Namen eintragen.'),$('f-name').focus();
+ if(!ok(v.from)||!ok(v.to))return er('Bitte An- und Abreise eintragen.');
+ if(v.to<=v.from)return er('Die Abreise muss nach der Anreise liegen.');
+ const d={name:v.name.trim(),persons:Math.max(1,Math.round(+v.pers)||1),need:Math.max(0,Math.round(+v.need)||0),rooms:ROOMS.filter(r=>sel.has(r.id)).map(r=>r.id),from:v.from,to:v.to,fromTime:v.ft,toTime:v.tt,note:v.note.trim()};
+ const alt=guests.find(g=>g.id===edit)?.rooms||[],zu=d.rooms.filter(r=>!alt.includes(r)&&shutIn(r,d.from,d.to).length);if(zu.length)return er(longName(zu[0])+' ist '+shutText(shutIn(zu[0],d.from,d.to)[0])+'.');
+ const c=db.collection('gaeste');$('save').disabled=true;
+ try{await(edit?c.doc(edit):c.doc()).set(d);$('dlg').close();say(`${d.name} ist gespeichert: ${fmt(d.from)} bis ${fmt(d.to)}.`+(d.from<till&&d.to>day?'':' Das liegt außerhalb des gewählten Zeitraums.'))}catch(x){er(bad(x))}finally{$('save').disabled=false}};
+$('del').onclick=async()=>{const g=guests.find(x=>x.id===edit);if(!g)return $('dlg').close();
+ if(!$('del').dataset.sure){$('del').dataset.sure=1;$('del').textContent='Wirklich löschen?';$('err').textContent=g.name+' wird ganz aus der Gästeliste gelöscht.';return}
+ $('del').disabled=true;
+ try{await db.collection('gaeste').doc(g.id).delete();$('dlg').close();say(g.name+' ist gelöscht.',()=>db.collection('gaeste').doc(g.id).set(body(g)).catch(x=>say(bad(x))))}catch(x){$('err').textContent=bad(x)}finally{$('del').disabled=false}};
+$('cancel').onclick=()=>$('dlg').close();
+$('add').onclick=()=>openG(null);
+$('names').onclick=()=>{if(!loaded)return say('Die Gästeliste ist noch nicht geladen.');
+ $('rf').replaceChildren(...ROOMS.map(r=>{const l=el('label','w2',r.pos),i=el('input');i.id='n-'+r.id;i.maxLength=40;i.placeholder=r.plan;i.value=rooms[r.id]?.name||'';l.append(i);return l}));$('rdlg').showModal()};
+$('rcancel').onclick=()=>$('rdlg').close();
+$('rform').onsubmit=async e=>{e.preventDefault();try{for(const r of ROOMS){const n=$('n-'+r.id).value.trim();if(n!==(rooms[r.id]?.name||''))await db.collection('zimmer').doc(r.id).set({name:n})}$('rdlg').close();say('Zimmernamen gespeichert.')}catch(x){$('rdlg').close();say(bad(x))}};
+$('more').lastChild.onclick=()=>{$('view').value='next';listDraw()};
+$('copy').onclick=async()=>{const a=shown();if(!a.length)return say('Die Liste ist leer.');
+ const t=a.map(g=>`${g.name} (${pl(g.persons,'Person','Personen')})\n${stay(g)}\n${g.rooms.map(longName).join('\n')||'Noch kein Zimmer'}${g.rooms.length&&status(g)?'\n'+status(g):''}${g.note?'\n'+g.note:''}`).join('\n\n');
+ try{await navigator.clipboard.writeText(t);say('Liste kopiert.')}catch{say('Kopieren ist hier nicht möglich.')}};
+$('prev').onclick=()=>{const n=len();setSpan(addD(day,-n),day)};$('next').onclick=()=>{const n=len();setSpan(till,addD(till,n))};
+$('day').onchange=e=>{const v=e.target.value,n=len();ok(v)?setSpan(v,n>1&&till>v?till:addD(v,n>1?n:1)):draw()};
+$('till').onchange=e=>{const v=e.target.value;ok(v)?setSpan(v>day?day:addD(v,-1),v):draw()};
+$('quick').onchange=e=>{const v=e.target.value,t=today();e.target.value='';
+ if(v==='1')setSpan(t,addD(t,1));else if(v==='7')setSpan(t,addD(t,7));
+ else if(v==='we'){const w=new Date(ut(t)).getUTCDay(),f=w===6||w===0?t:addD(t,5-w);setSpan(f,addD(f,w===6?1:w===0?1:2))}
+ else if(v==='all'){const g=guests.filter(x=>x.to>t);if(!g.length)return say('Es sind keine kommenden Gäste eingetragen.');const a=g.map(x=>x.from).sort()[0];setSpan(a<t?t:a,g.map(x=>x.to).sort().pop())}};
+$('span').onchange=calDraw;$('view').onchange=listDraw;$('q').oninput=listDraw;
+
+// ---- Gäste ohne Zimmer verteilen ----
+const lack=g=>Math.max(0,g.need-g.rooms.length);
+const waiting=()=>{const t=today();return guests.filter(g=>g.to>t&&lack(g)).sort((a,b)=>a.from<b.from?-1:a.from>b.from?1:a.name.localeCompare(b.name))};
+const meet=(a,b)=>a.from<b.to&&a.to>b.from;
+// Auswahlmenü: freie Zimmer zuerst, belegte bleiben sichtbar, aber gesperrt
+function fill(se,g,first,who,cur=''){
+ const fr=document.createElement('optgroup'),bu=document.createElement('optgroup');fr.label='Frei';bu.label='In dieser Zeit nicht frei';
+ for(const r of ROOMS){if(g.rooms.includes(r.id))continue;const w=r.id===cur?[]:who(r.id),o=new Option(r.k+' ('+rname(r.id)+')'+(w.length?', '+w.join(', '):''),r.id);o.disabled=!!w.length;(w.length?bu:fr).append(o)}
+ se.replaceChildren(new Option(first,''),...[fr,bu].filter(x=>x.children.length));se.value=cur}
+let osig='';
+function openDraw(){
+ const w=loaded?waiting():[];$('open').hidden=!w.length;
+ const sig=JSON.stringify([w.map(g=>g.id),guests,rooms,shuts]);if(sig===osig)return;osig=sig;
+ $('olist').replaceChildren(...w.map(g=>{const d=el('div','o'),h=el('div','grip',g.name),se=el('select'),n=lack(g);
+  h.addEventListener('pointerdown',e=>grab(e,g,h));
+  fill(se,g,'Zimmer wählen',id=>[...inRoom(id,g.from,g.to,g.id).map(x=>x.name),...(shutIn(id,g.from,g.to).length?['gesperrt']:[])]);se.id='o-'+g.id;se.setAttribute('aria-label','Zimmer für '+g.name);
+  se.onchange=()=>{if(se.value)assign(g.id,se.value)};
+  d.append(h,el('p','',stay(g)+', '+pl(g.persons,'Person','Personen')+(n===1?', es fehlt 1 Zimmer.':`, es fehlen ${n} Zimmer.`)),se);return d}))}
+async function saveRooms(list){ // [{id,rooms}], nacheinander, nur das Feld rooms
+ const old=[];try{for(const x of list){const g=guests.find(y=>y.id===x.id);if(!g)continue;const before=g.rooms;await db.collection('gaeste').doc(x.id).update({rooms:x.rooms});old.push({id:x.id,rooms:before})}return{old}}catch(e){return{old,e}}}
+const undo=old=>async()=>{const q=await saveRooms(old);say(q.e?bad(q.e):'Rückgängig gemacht.')};
+let assigning=false;
+async function assign(id,room){
+ const g=guests.find(x=>x.id===id);if(!g||assigning)return;
+ if(g.rooms.includes(room))return say(g.name+' hat dieses Zimmer schon.');
+ const x=shutIn(room,g.from,g.to);if(x.length)return say(longName(room)+' ist '+shutText(x[0])+'.');
+ const o=inRoom(room,g.from,g.to,g.id);if(o.length)return say('Belegt in dieser Zeit: '+o.map(x=>x.name).join(', ')+'.');
+ assigning=true;const q=await saveRooms([{id,rooms:[...g.rooms,room]}]);assigning=false;osig='';
+ if(q.e){openDraw();say(bad(q.e))}else{openDraw();say(g.name+': '+longName(room),undo(q.old))}}
+// Ziehen mit Finger oder Maus, am Bildschirmrand rollt die Seite mit
+function grab(e,g,h){
+ if(drag||e.button)return;e.preventDefault();try{h.setPointerCapture(e.pointerId)}catch{}
+ const gh=el('div','grip',g.name);gh.id='ghost';document.body.append(gh);
+ drag={g,x:e.clientX,y:e.clientY,hit:null};planDraw();
+ const look=()=>{const b=document.elementFromPoint(drag.x,drag.y)?.closest('#plan [data-room]')||null;if(b!==drag.hit){drag.hit?.classList.remove('hit');b?.classList.add('hit');drag.hit=b}};
+ const step=()=>{if(!drag)return;const m=90,v=drag.y<m?drag.y-m:drag.y>innerHeight-m?drag.y-innerHeight+m:0;if(v)scrollBy(0,v/6);
+  gh.style.transform=`translate(${Math.max(4,Math.min(innerWidth-gh.offsetWidth-4,drag.x-gh.offsetWidth/2))}px,${drag.y-gh.offsetHeight-14}px)`;look();requestAnimationFrame(step)};
+ const mv=v=>{if(v.pointerId===e.pointerId){drag.x=v.clientX;drag.y=v.clientY}};
+ const end=drop=>{if(!drag)return;look();const id=drag.hit?.dataset.room;drag.hit?.classList.remove('hit');gh.remove();drag=null;ac.abort();planDraw();if(drop&&id)assign(g.id,id)};
+ const ac=new AbortController(),on=(n,f)=>window.addEventListener(n,f,{signal:ac.signal});
+ on('pointermove',mv);on('pointerup',v=>{if(v.pointerId===e.pointerId){mv(v);end(true)}});on('pointercancel',v=>{if(v.pointerId===e.pointerId)end(false)});on('keydown',v=>{if(v.key==='Escape')end(false)});
+ step()}
+
+// Verteilung für einen Zeitraum: Personen auf der x-Achse, Zimmer auf der y-Achse.
+// plan = {a,b: Zeitraum wie im Kopf, mode, put: Entwurf je Gast, orig: gespeicherter Stand, fix: festgehaltene Gäste}
+// mode: add = nur fehlende Zimmer, need = Wechsel nur, wenn sonst jemand leer ausgeht, all = alles optimieren
+let plan=null,seed=1,saving=false;
+const same=(x,y)=>x.length===y.length&&x.every(r=>y.includes(r));
+const inPlan=()=>guests.filter(g=>g.from<plan.b&&g.to>plan.a).sort((a,b)=>a.from<b.from?-1:a.from>b.from?1:a.name.localeCompare(b.name));
+const goal=g=>Math.max(g.need,g.rooms.length);
+const has=g=>plan.put[g.id]||g.rooms;
+const holders=(id,g)=>guests.filter(o=>o.id!==g.id&&meet(o,g)&&has(o).includes(id));
+const here=g=>g.from<today();
+// Wer schon da ist, bleibt. Wer eine Notiz und ein Zimmer hat, bleibt auch, bis man den Namen antippt.
+const fixed=g=>g.rooms.length>0&&(here(g)||(plan.fix[g.id]??!!g.note));
+// Viele Reihenfolgen probieren, die beste behalten. Zuerst zählt, dass alle unterkommen,
+// dann Gruppen beisammen, dann Galerie und Dachgeschoss zuletzt. Jeder Wechsel muss sich lohnen.
+function suggest(){
+ const all=inPlan(),free=g=>plan.mode!=='add'&&!fixed(g);let z=seed*7919+1;const rnd=()=>(z=(z*48271)%2147483647)/2147483647;
+ const stayB=plan.mode==='all'?3:12,moveC=plan.mode==='all'?0:40,taste=Object.fromEntries(ROOMS.map(r=>[r.id,seed>1?rnd()*2.5:0]));
+ const base=Object.fromEntries(all.map(g=>[g.id,free(g)?[]:[...g.rooms]])),miss=g=>goal(g)-base[g.id].length,w=all.filter(g=>miss(g)>0);
+ let best=base,bs=Infinity;
+ for(let t=0;t<500;t++){
+  const ord=[...w].sort(t===0?(a,b)=>miss(b)-miss(a)||nights(b)-nights(a):t===1?(a,b)=>a.from<b.from?-1:1:()=>0);
+  if(t>1)for(let i=ord.length-1;i>0;i--){const j=Math.floor(rnd()*(i+1));[ord[i],ord[j]]=[ord[j],ord[i]]}
+  const put={...base};let score=0;
+  for(const g of ord){let mine=[...base[g.id]];const near=guests.filter(o=>o.id!==g.id&&meet(o,g));
+   for(let n=miss(g);n>0;n--){let pick=null,ps=Infinity,cost=0;
+    for(const r of ROOMS){if(mine.includes(r.id)||shutIn(r.id,g.from,g.to).length||near.some(o=>(put[o.id]||o.rooms).includes(r.id)))continue;
+     let c=(g.rooms.includes(r.id)?-stayB:g.rooms.length>=mine.length+1?moveC:0)+(r.id==='l-og-galerie'?8:r.f===2?4:0)+taste[r.id];
+     for(const m of mine)c+=(m[0]!==r.id[0]?6:0)+Math.abs(R[m].f-r.f)*2;
+     const q=c+rnd()*(t>1?4:.01);if(q<ps){ps=q;pick=r.id;cost=c}}
+    if(pick){mine.push(pick);score+=cost}else score+=1000}
+   put[g.id]=mine}
+  if(score<bs){bs=score;best=put}}
+ plan.put=best;plan.orig=Object.fromEntries(all.map(g=>[g.id,g.rooms]))}
+const span=g=>[+g.from.slice(8)+'.'+ +g.from.slice(5,7)+'.','bis '+ +g.to.slice(8)+'.'+ +g.to.slice(5,7)+'.'];
+function planSync(){ // Änderungen von anderen Geräten übernehmen
+ const gs=inPlan();let ch=false;for(const g of gs)if(!plan.orig[g.id]||!same(plan.orig[g.id],g.rooms)){ch=ch||!!plan.orig[g.id];plan.orig[g.id]=g.rooms;plan.put[g.id]=[...g.rooms]}
+ for(const k in plan.put)if(!gs.some(g=>g.id===k)){delete plan.put[k];delete plan.orig[k]}
+ if(ch)$('verr').textContent='Ein Eintrag wurde inzwischen geändert. Bitte prüfe die Verteilung.';gridDraw()}
+function gridDraw(){
+ const gs=inPlan(),box=$('vgrid'),sl=box.scrollLeft,st=box.scrollTop,fo=document.activeElement?.id;
+ $('v-a').value=plan.a;$('v-b').value=plan.b;$('v-mode').value=plan.mode;
+ const open=gs.filter(g=>has(g).length<g.need),neu=gs.filter(g=>!same(has(g),g.rooms)),um=neu.filter(g=>g.rooms.some(r=>!has(g).includes(r))),names=a=>a.map(g=>g.name).join(', ');
+ $('vsum').textContent=!gs.length?'In diesem Zeitraum übernachtet niemand.':[open.length?'Es fehlt noch ein Zimmer für: '+names(open)+'.'+(plan.mode!=='add'&&gs.some(g=>fixed(g)&&!here(g))?' Tippe auf Namen mit „bleibt“, um sie freizugeben.':''):'Alle '+gs.length+' Einträge haben ein Zimmer.',neu.length?(um.length<neu.length?'Neu verteilt: '+names(neu.filter(g=>!um.includes(g)))+'.':''):plan.mode==='all'?'Die Verteilung passt schon, es gibt nichts zu ändern.':'Noch nichts geändert.',um.length?'Zimmerwechsel: '+names(um)+'.':'',...gs.filter(g=>has(g).some(r=>shutIn(r,g.from,g.to).length)).map(g=>g.name+' steht noch in einem gesperrten Zimmer.'),...gs.map(g=>{const x=tight(g,has(g).length);return x&&g.name+': '+x+'.'})].filter(Boolean).join(' ');
+ $('vgo').disabled=!neu.length||saving;$('vnew').disabled=!gs.length;box.hidden=!gs.length;
+ const t=el('table'),h=t.createTHead().insertRow(),b=t.createTBody(),c0=el('th','','Zimmer');c0.scope='col';h.append(c0);
+ for(const g of gs){const c0=el('th',has(g).length<g.need?'no':'');c0.scope='col';const c=el('button','fx'+(plan.mode!=='add'&&fixed(g)?' on':''));c.type='button';c.id='x-'+g.id;c.title=[g.name,stay(g),g.note].filter(Boolean).join(', ');c0.append(c);c.append(el('b','',g.name),...span(g).map(x=>el('span','',x)),el('span','',g.persons+' Pers.'));if(goal(g)>1)c.append(el('span','',has(g).length+'/'+goal(g)+' Zi.'));if(plan.mode!=='add'&&g.rooms.length){c.append(el('span','pin',here(g)?'schon da':fixed(g)?'bleibt':'beweglich'));c.setAttribute('aria-pressed',fixed(g))}
+  c.onclick=()=>pin(g.id);h.append(c0)}
+ for(const r of ROOMS){const tr=b.insertRow(),n=el('th'),[p,q]=r.k.split(', ');n.scope='row';n.title=longName(r.id);n.append(el('b','',p),el('span','',q+(rooms[r.id]?.name?', '+rooms[r.id].name:'')));tr.append(n);
+  for(const g of gs){const on=has(g).includes(r.id),was=g.rooms.includes(r.id),o=holders(r.id,g),zu=shutIn(r.id,g.from,g.to).length,x=el('button',on?(was?'was':'new'):o.length||zu?'full':'',on?(o.length?'✓ doppelt':zu?'✓ gesperrt':'✓'):was?'bisher':zu?'gesperrt':'');x.type='button';x.id=`c-${g.id}-${r.id}`;
+   x.setAttribute('aria-pressed',on);x.setAttribute('aria-label',`${g.name}, ${longName(r.id)}: `+(on?'zugewiesen':zu?'gesperrt':o.length?'belegt von '+names(o):'frei'));x.onclick=()=>tap(g.id,r.id);tr.insertCell().append(x)}}
+ box.replaceChildren(t);box.scrollLeft=sl;box.scrollTop=st;if(/^[cx]-/.test(fo||''))$(fo)?.focus({preventScroll:true})}
+function pin(id){
+ const g=guests.find(x=>x.id===id);if(!g||saving)return;if(plan.mode==='add'||!g.rooms.length){$('verr').textContent=g.name+', '+stay(g)+(g.note?'. Notiz: '+g.note:'');return}
+ if(here(g)){$('verr').textContent=g.name+' ist schon da und bleibt im Zimmer.';return}
+ plan.fix[id]=!fixed(g);redo();if(g.note)$('verr').textContent='Notiz zu '+g.name+': '+g.note}
+function tap(id,room){
+ const g=guests.find(x=>x.id===id);if(!g||saving)return;let m=[...has(g)];$('verr').textContent='';
+ if(m.includes(room))m=m.filter(x=>x!==room);
+ else{const x=shutIn(room,g.from,g.to);if(x.length){$('verr').textContent=longName(room)+' ist '+shutText(x[0])+'.';return}
+  const o=holders(room,g);if(o.length){$('verr').textContent=longName(room)+' ist belegt: '+o.map(x=>x.name+', '+stay(x)).join('; ');return}
+  if(m.length>=Math.max(1,goal(g)))m.pop();m.push(room)}
+ plan.put[id]=m;gridDraw()}
+function openPlan(a,b,mode){if(!loaded)return say('Die Gästeliste ist noch nicht geladen.');
+ seed=1;plan={a,b,mode,put:{},orig:{},fix:{}};suggest();showPlan()}
+function showPlan(){$('verr').textContent='';gridDraw();if(!$('vdlg').open){$('vdlg').showModal();$('vgrid').scrollTo(0,0)}}
+const redo=()=>{$('verr').textContent='';suggest();gridDraw()};
+$('auto').onclick=()=>{const w=waiting(),t=today(),a=w.map(g=>g.from).sort()[0],b=w.map(g=>g.to).sort().pop();openPlan(a<t?t:a,b,'add')};
+$('spread').onclick=()=>openPlan(day,till,'all');
+$('v-a').onchange=e=>{if(!ok(e.target.value))return gridDraw();plan.a=e.target.value;if(plan.b<=plan.a)plan.b=addD(plan.a,1);redo()};
+$('v-b').onchange=e=>{if(!ok(e.target.value))return gridDraw();plan.b=e.target.value;if(plan.b<=plan.a)plan.a=addD(plan.b,-1);redo()};
+$('v-mode').onchange=e=>{plan.mode=e.target.value;redo()};
+$('vnew').onclick=()=>{seed++;redo()};
+$('vcancel').onclick=()=>$('vdlg').close();
+$('vdlg').addEventListener('close',()=>{plan=null});
+$('vform').onsubmit=async e=>{e.preventDefault();if(saving)return;
+ const w=inPlan().filter(g=>!same(has(g),g.rooms));if(!w.length)return;
+ if(w.some(g=>has(g).some(r=>!g.rooms.includes(r)&&(holders(r,g).length||shutIn(r,g.from,g.to).length)))){$('verr').textContent='Ein Zimmer ist inzwischen belegt oder gesperrt. Bitte ändere die Auswahl.';return gridDraw()}
+ saving=true;$('vgo').disabled=true;const list=w.map(g=>({id:g.id,rooms:ROOMS.map(r=>r.id).filter(r=>has(g).includes(r))})),q=await saveRooms(list);saving=false;
+ if(q.e){for(const x of q.old)plan.orig[x.id]=plan.put[x.id];gridDraw();$('verr').textContent=(q.old.length?`Erst ${q.old.length} von ${list.length} Einträgen gespeichert. `:'')+bad(q.e);return}
+ const{a,b}=plan;$('vdlg').close();setSpan(a,b);say(q.old.length===1?'Zimmer für 1 Eintrag gespeichert.':`Zimmer für ${q.old.length} Einträge gespeichert.`,undo(q.old))};
+
+// ---- Gemeinsamer Speicher ----
+const clean=d=>{const x=d.data()||{};return{id:d.id,name:String(x.name||'Ohne Namen'),persons:+x.persons||1,need:+x.need||0,rooms:(Array.isArray(x.rooms)?x.rooms:[]).filter(r=>R[r]),from:x.from,to:x.to,fromTime:String(x.fromTime||''),toTime:String(x.toTime||''),note:String(x.note||'')}};
+let restore=null;
+function off(t){failed=true;$('sum').textContent=t;$('moves').textContent='';if(!loaded)listDraw()}
+async function start(d){
+ if(ok(d?.day)){day=d.day;till=ok(d.till)&&d.till>day?d.till:addD(day,1)}if(len()>1)$('view').value='span';restore=d?.form||null;let again=d?.plan||null;draw();
+ const timer=setTimeout(()=>off('Die Gästeliste ist gerade nicht erreichbar. Ich versuche es weiter.'),10000);
+ try{db=await window.claude?.use?.('db')}catch{}
+ if(!db){clearTimeout(timer);return off('Die Gästeliste lässt sich hier nicht öffnen. Bitte lade die Seite neu.')}
+ const err=()=>{clearTimeout(timer);loaded=false;off('Die Verbindung zur Gästeliste ist weg. Bitte lade die Seite neu.')};
+ db.collection('zimmer').onSnapshot(s=>{rooms=Object.fromEntries(s.docs.map(x=>[x.id,{name:String(x.data()?.name||'')}]));draw();if($('dlg').open)pickDraw()},()=>{});
+ // Erst die Sperren laden, dann die Gäste, damit nie ein gesperrtes Zimmer frei wirkt
+ let sub=false;
+ db.collection('sperren').onSnapshot(s=>{if(s.metadata?.fromCache&&!s.docs.length&&!sub)return;
+  shuts=s.docs.map(d=>{const x=d.data()||{};return{id:d.id,room:x.room,from:x.from,to:x.to,note:String(x.note||'')}}).filter(x=>R[x.room]&&ok(x.from)&&ok(x.to));
+  if(sub){draw();if($('dlg').open)pickDraw();if(plan&&!saving)gridDraw();return}sub=true;
+ db.collection('gaeste').onSnapshot(s=>{guests=s.docs.map(clean).filter(g=>ok(g.from)&&ok(g.to));
+  if(s.metadata?.fromCache&&!loaded&&!guests.length)return;
+  if(!s.metadata?.fromCache)clearTimeout(timer);
+  loaded=true;failed=false;draw();
+  if(restore){const f=restore;restore=null;edit=f.edit;sel=new Set(f.sel);for(const k in f.v)if($('f-'+k))$('f-'+k).value=f.v[k];showG()}else if($('dlg').open)pickDraw();
+  if(again){plan={fix:{},mode:'add',...again};again=null;showPlan();planSync()}else if(plan&&!saving)planSync()},err)},err)}
+const hot=window.claude?.hot;hot?.ready?hot.ready(start):start(hot?.data??{});
+}
+</script>
+</body>
+</html>
