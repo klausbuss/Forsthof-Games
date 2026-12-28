@@ -33,7 +33,7 @@ svg{display:block}
 #levels b{flex:none;font-size:16px;background:var(--gold);padding:8px 12px;border-radius:8px}
 #how{margin-top:12px;width:100%}
 #law{display:block;margin:14px auto 0;padding:8px 12px;font-size:14px;font-weight:500;text-decoration:underline}
-dialog h3{font-size:18px;margin:16px 0 0}dialog h3+p{margin-top:4px}
+dialog h3+p{margin-top:4px}
 /* Spiel */
 #game{max-width:1040px;margin:auto;padding:4px 12px 32px;display:grid;gap:10px;grid-template-columns:minmax(0,1fr)}
 #bar{display:flex;align-items:center;gap:4px}
@@ -74,10 +74,31 @@ dialog p{margin:10px 0}
 dialog ul{margin:10px 0;padding-left:20px}dialog li{margin:6px 0}
 dialog .big+.big,dialog .plain{margin-top:10px}
 dialog .plain{display:block;width:100%;border:2px solid var(--ink);border-radius:12px}
-#face{width:150px;margin:0 auto 12px}
 .things{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;text-align:center;font-size:13px;line-height:1.2}
 .things svg{width:48px;margin:auto}
-@media(prefers-reduced-motion:no-preference){#cells .tok{animation:in .16s ease-out}@keyframes in{from{transform:scale(.6)}}}
+dialog h3{font-size:20px;line-height:1.2;margin:22px 0 6px}
+.step{display:grid;grid-template-columns:132px minmax(0,1fr);gap:12px;align-items:center;margin:12px 0}.step svg{width:100%;height:auto}.step p{margin:0;font-size:16px}
+@media(max-width:360px){#bar{gap:0}#bar button{font-size:15px}#bar h2{font-size:16px}}
+/* Auflösung */
+dialog.fin{width:100%;height:100%;max-width:none;max-height:none;margin:0;border-radius:0;padding:0;background:#0b2620;color:var(--paper);overflow:hidden auto}
+.hunt,.won{position:relative;min-height:100%;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:24px 18px;overflow:hidden}
+.hunt h2{font-size:32px;margin-bottom:24px}.hunt>div{display:grid;grid-template-columns:repeat(3,minmax(0,104px));justify-content:center;gap:18px 14px;width:100%}
+.hunt figure{margin:0;font-weight:700;transition:transform .4s,opacity .4s}.hunt figure svg{width:100%;height:auto}.hunt .out{opacity:.28;transform:translateY(14px) rotate(-9deg) scale(.82)}.hunt figcaption{margin-top:4px;font-size:15px}
+.hunt>p{margin-top:26px;color:var(--soft);font-size:15px}
+.won>*{position:relative;z-index:1}.won>.rays,.won>.blue{position:absolute;z-index:0;pointer-events:none}
+.rays{width:1500px;height:1500px;left:50%;top:210px;margin:-750px;border-radius:50%;background:repeating-conic-gradient(#ffd21f 0 9deg,#f2b705 9deg 18deg)}
+.won::after{content:"";position:absolute;z-index:0;left:0;right:0;bottom:0;top:372px;background:#0b2620;border-top:6px solid var(--ink)}
+.blue{width:120px;height:120px;border-radius:50%;top:-60px;background:#2b6bff;opacity:.9}.blue.l{left:-46px}.blue.r{right:-46px}
+.won{justify-content:flex-start;padding-top:46px}
+.mug{width:min(270px,72vw);aspect-ratio:1;flex:none;border:8px solid var(--ink);border-radius:18px;overflow:hidden;position:relative;background:var(--paper)}
+.mug svg{width:100%;height:100%}.mug i{position:absolute;inset:0;background:repeating-linear-gradient(90deg,#46414d 0 9px,#2f2b33 9px 14px,transparent 14px 42px)}
+.stamp{margin:-34px 0 0;padding:4px 16px;border:5px solid var(--red);border-radius:8px;background:var(--paper);color:var(--red);font-size:30px;font-weight:700;line-height:1.2;transform:rotate(-7deg)}
+.won h2{font-size:clamp(38px,11.5vw,54px);line-height:1.05;margin:44px 0 0}.won p{max-width:30em;margin:10px 0 0}.won .rank{color:var(--gold);font-weight:700}
+.won button{max-width:440px}.won .big{margin-top:18px}.won .plain{border-color:var(--soft)}.won .mute{font-size:15px;font-weight:500;text-decoration:underline;padding:0 12px;margin-top:4px}
+#conf{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:3}
+@media(prefers-reduced-motion:no-preference){.rays{animation:turn 40s linear infinite}.mug{animation:slam .45s cubic-bezier(.2,1.6,.5,1)}.mug i{animation:bars .5s .7s cubic-bezier(.3,1.3,.6,1) backwards}.stamp{animation:stamp .3s 1.25s ease-in backwards}.won h2{animation:slam .45s .25s cubic-bezier(.2,1.6,.5,1) backwards}.blue{animation:blue 1.6s ease-in-out infinite}.blue.r{animation-delay:-.8s}.hunt .last{animation:shake .32s linear infinite}
+@keyframes turn{to{transform:rotate(1turn)}}@keyframes slam{from{transform:scale(.2);opacity:0}}@keyframes bars{from{transform:translateY(-101%)}}@keyframes stamp{from{transform:rotate(12deg) scale(3.2);opacity:0}}@keyframes blue{50%{opacity:.12}}@keyframes shake{25%{transform:translateX(-3px) rotate(-2deg)}75%{transform:translateX(3px) rotate(2deg)}}
+#cells .tok{animation:in .16s ease-out}@keyframes in{from{transform:scale(.6)}}}
 </style></head><body>
 <main id="home">
 <svg id="scene" viewBox="0 0 400 270" role="img" aria-label="Der Forsthof bei Nacht: verschneites Haus mit zwei Giebeln und rot leuchtendem Balkon, Holzscheune und Teich mit Steg. In einem Fenster steht eine Gestalt, auf dem Teich treibt ein Hut.">
@@ -105,10 +126,10 @@ dialog .plain{display:block;width:100%;border:2px solid var(--ink);border-radius
 <g fill="#fff" opacity=".85"><circle cx="24" cy="30" r="1.800"/><circle cx="70" cy="18" r="1.500"/><circle cx="112" cy="44" r="1.800"/><circle cx="146" cy="22" r="1.500"/><circle cx="206" cy="16" r="1.800"/><circle cx="242" cy="50" r="1.500"/><circle cx="330" cy="70" r="1.800"/><circle cx="350" cy="22" r="1.500"/><circle cx="384" cy="48" r="1.800"/><circle cx="278" cy="98" r="1.500"/><circle cx="10" cy="86" r="1.500"/><circle cx="140" cy="88" r="1.500"/></g><path fill="#12382f" d="M0 246q60 4 110 24H0z"/><g fill="#0b2620"><use href="#fir" transform="translate(18 262) scale(1.250)"/><use href="#fir" transform="translate(58 272) scale(.75)"/></g>
 </svg>
 <div><h1>Mord im Forsthof</h1><p>Gutsverwalter Viktor ist tot. Finde heraus, wer wo war und wer mit ihm allein im Raum gewesen ist.</p>
-<div id="levels"></div><button id="how" class="line">So wird gespielt</button><button id="law">Impressum &amp; Datenschutz</button></div>
+<div id="levels"></div><button id="how" class="line">Einführung</button><button id="law">Impressum &amp; Datenschutz</button></div>
 </main>
 <main id="game" hidden>
-<div id="bar"><button id="back">Start</button><button id="prev" aria-label="Voriger Fall">‹</button><h2 id="name"></h2><button id="next" aria-label="Nächster Fall">›</button><button id="help" aria-label="Regeln">Regeln</button></div>
+<div id="bar"><button id="back">Start</button><button id="prev" aria-label="Voriger Fall">‹</button><h2 id="name"></h2><button id="next" aria-label="Nächster Fall">›</button><button id="help">Einführung</button></div>
 <div id="board"></div>
 <div id="side"><div id="cast" role="group" aria-label="Personen"></div><div id="say" role="status"></div>
 <button id="solve" class="big" hidden>Täter überführen</button>
@@ -435,22 +456,27 @@ function open(level, no){
   $('home').hidden = true; $('game').hidden = false;
   drawBoard(); draw(); save(); scrollTo(0, 0);
 }
-function drawBoard(){
-  const n = K.n, at = c => [c % n * 100, Math.floor(c / n) * 100];
+// Boden, Wände, Möbel und Raumnamen eines Plans; f: Schriftgröße der Namen
+function planSVG(m, f){
+  const n = m.n, at = c => [c % n * 100, Math.floor(c / n) * 100];
   let s = '', thin = '', wall = '', names = '';
-  K.room.forEach((r, c) => { const [x, y] = at(c); s += `<path fill="${FLOOR[r]}" d="M${x} ${y}h101v101h-101z"/>`; });
-  K.room.forEach((r, c) => {
+  m.room.forEach((r, c) => { const [x, y] = at(c); s += `<path fill="${FLOOR[r]}" d="M${x} ${y}h101v101h-101z"/>`; });
+  m.room.forEach((r, c) => {
     const [x, y] = at(c);
-    if (x < (n - 1) * 100) { const d = `M${x + 100} ${y}v100`; K.room[c + 1] === r ? thin += d : wall += d; }
-    if (y < (n - 1) * 100) { const d = `M${x} ${y + 100}h100`; K.room[c + n] === r ? thin += d : wall += d; }
-    if (K.thing[c]) s += `<g transform="translate(${x + 13} ${y + 20}) scale(.74)">${ART[K.thing[c]]}</g>`;
+    if (x < (n - 1) * 100) { const d = `M${x + 100} ${y}v100`; m.room[c + 1] === r ? thin += d : wall += d; }
+    if (y < (n - 1) * 100) { const d = `M${x} ${y + 100}h100`; m.room[c + n] === r ? thin += d : wall += d; }
+    if (m.thing[c]) s += `<g transform="translate(${x + 13} ${y + 20}) scale(.74)">${ART[m.thing[c]]}</g>`;
   });
-  for (const r of new Set(K.room)){
-    const cs = K.room.map((q, c) => q === r ? c : -1).filter(c => c >= 0);
-    const wide = cs.filter(c => c % n < n - 1 && K.room[c + 1] === r), c = wide.find(c => !K.thing[c] && !K.thing[c + 1]) ?? wide.find(c => !K.thing[c]) ?? wide[0] ?? cs[0], [x, y] = at(c), f = n * 3.9, w = ROOMS[r].n.length * f * .54 + 14;
+  for (const r of new Set(m.room)){
+    const cs = m.room.map((q, c) => q === r ? c : -1).filter(c => c >= 0);
+    const wide = cs.filter(c => c % n < n - 1 && m.room[c + 1] === r), c = wide.find(c => !m.thing[c] && !m.thing[c + 1]) ?? wide.find(c => !m.thing[c]) ?? wide[0] ?? cs[0], [x, y] = at(c), w = ROOMS[r].n.length * f * .54 + 14;
     names += `<rect x="${x + 5}" y="${y + 5}" width="${w}" height="${f * 1.2}" rx="6" fill="#1b1420"/><text x="${x + 5 + w / 2}" y="${y + 5 + f * .92}" font-size="${f}" text-anchor="middle" fill="#fff8e6">${ROOMS[r].n}</text>`;
   }
-  $('board').innerHTML = `<svg viewBox="-5 -5 ${n * 100 + 10} ${n * 100 + 10}" aria-hidden="true">${s}<path d="${thin}" stroke="#1b142030" stroke-width="2"/><path d="${wall}M0 0h${n * 100}v${n * 100}h-${n * 100}z" fill="none" stroke="#1b1420" stroke-width="10" stroke-linejoin="round" stroke-linecap="round"/></svg><div id="cells"></div><svg viewBox="-5 -5 ${n * 100 + 10} ${n * 100 + 10}" aria-hidden="true" style="pointer-events:none;font-weight:700">${names}</svg>`;
+  return {box:`-5 -5 ${n * 100 + 10} ${n * 100 + 10}`, names, base:`${s}<path d="${thin}" stroke="#1b142030" stroke-width="2"/><path d="${wall}M0 0h${n * 100}v${n * 100}h-${n * 100}z" fill="none" stroke="#1b1420" stroke-width="10" stroke-linejoin="round" stroke-linecap="round"/>`};
+}
+function drawBoard(){
+  const n = K.n, g = planSVG(K, n * 3.9);
+  $('board').innerHTML = `<svg viewBox="${g.box}" aria-hidden="true">${g.base}</svg><div id="cells"></div><svg viewBox="${g.box}" aria-hidden="true" style="pointer-events:none;font-weight:700">${g.names}</svg>`;
   $('cells').style.cssText = `grid-template:repeat(${n},minmax(0,1fr))/repeat(${n},minmax(0,1fr))`;
   $('cells').innerHTML = K.room.map((r, c) => `<button data-c="${c}"></button>`).join('');
 }
@@ -504,8 +530,7 @@ function solve(){
   const pos = P().pos;
   if (K.who.every(p => pos[p] === K.pos[p])){
     S.done[id()] = 1; save(); draw();
-    const k = K.killer, f = PEOPLE[k];
-    show(`<div id="face">${face(k)}</div><h2>${f.n} war es!</h2><p>${f.job} ${f.n} war mit Viktor allein ${ROOMS[K.room[K.pos[k]]].at}. Das Motiv: ${MOTIVE[k][K.no % 3]}</p><button class="big" data-do="next">Nächster Fall</button><button class="plain" data-do="close">Aufstellung ansehen</button>`);
+    finale();
     return;
   }
   const n = K.n, clash = K.who.filter(p => K.who.some(q => q !== p && (pos[q] % n === pos[p] % n || Math.floor(pos[q] / n) === Math.floor(pos[p] / n))));
@@ -513,9 +538,80 @@ function solve(){
   msg = {head:'Das passt noch nicht', text:clash.length ? 'In einer Reihe oder Spalte stehen zwei Personen.' : `${wrong.length > 1 ? 'Diese Hinweise stimmen' : 'Dieser Hinweis stimmt'} noch nicht: ${wrong.map(p => PEOPLE[p].n).join(', ')}.`};
   draw();
 }
-const show = h => { $('dlg').innerHTML = h; if (!$('dlg').open) $('dlg').showModal(); $('dlg').scrollTop = 0; };
-const rules = () => { const t = f => Object.keys(THINGS).filter(k => !!THINGS[k].s === f).map(k => `<div>${icon(k)}${THINGS[k].n}</div>`).join('');
-  show(`<h2>So wird gespielt</h2><ul><li>Setze alle Personen in den Plan. In jeder Reihe und jeder Spalte steht genau eine Person.</li><li>Tippe unten auf eine Person, dann auf ihr Feld. Noch ein Tipp auf das Feld nimmt sie wieder weg.</li><li>Jeder Hinweis stimmt. Alle Verdächtigen haben einen, nur Viktor nicht.</li><li>Stehen alle richtig, ist genau eine Person mit Viktor allein im Raum. Die war es.</li></ul><p><b>Gut zu wissen.</b> „Direkt neben“ heißt links, rechts, darüber oder darunter, und immer im selben Raum. „Ganz oben“, „weiter links“ und Ähnliches gilt für den ganzen Plan, nicht nur für den Raum. Als Raum zählt jeder Ort mit Namen, auch draußen. Im Freien sind Balkon, Terrasse, Hof, Wiese, Teich und Wald. Punkte zeigen Felder, deren Reihe oder Spalte schon besetzt ist.</p><p>Mit „Notiz“ merkst du dir mögliche Felder. Jeder Fall geht ohne Raten auf.</p><p><b>Diese Dinge versperren ihr Feld:</b></p><div class="things">${t(false)}</div><p><b>Hier kann jemand sein:</b></p><div class="things">${t(true)}</div><p></p><button class="big" data-do="close">Alles klar</button>`); };
+// ---- Auflösung: erst scheiden die Unschuldigen aus, dann der große Auftritt. Antippen überspringt.
+const calm = () => matchMedia('(prefers-reduced-motion:reduce)').matches;
+let timers = [], audio = null, skip = null;
+const later = (f, ms) => timers.push(setTimeout(f, ms));
+const hush = () => { timers.forEach(clearTimeout); timers = []; skip = null; if (audio){ audio.close().catch(() => {}); audio = null; } };
+function tone(f, at, len, vol, type = 'triangle', to){
+  if (!audio) return;
+  const o = audio.createOscillator(), g = audio.createGain(), t = audio.currentTime + at;
+  o.type = type; o.frequency.setValueAtTime(f, t); if (to) o.frequency.exponentialRampToValueAtTime(to, t + len);
+  g.gain.setValueAtTime(.0001, t); g.gain.linearRampToValueAtTime(vol, t + .012); g.gain.exponentialRampToValueAtTime(.0001, t + len);
+  o.connect(g).connect(audio.destination); o.start(t); o.stop(t + len + .02);
+}
+function hiss(at, len, vol, freq){
+  if (!audio) return;
+  const b = audio.createBuffer(1, Math.ceil(audio.sampleRate * len), audio.sampleRate), d = b.getChannelData(0), t = audio.currentTime + at;
+  for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / d.length) ** 2;
+  const s = audio.createBufferSource(), q = audio.createBiquadFilter(), g = audio.createGain();
+  s.buffer = b; q.type = 'bandpass'; q.frequency.value = freq; q.Q.value = .6; g.gain.value = vol; s.connect(q).connect(g).connect(audio.destination); s.start(t);
+}
+const RANKS = [[30, 'Legende vom Forsthof'], [15, 'Meisterhirn'], [5, 'Scharfblick'], [1, 'Spürnase']];
+function finale(){
+  hush();
+  if (!S.mute) try { audio = new (window.AudioContext || window.webkitAudioContext)(); audio.resume?.(); } catch { audio = null; }
+  const k = K.killer, sus = K.who.filter(p => p !== VIC), free = sus.filter(p => p !== k).sort(() => Math.random() - .5);
+  if (calm()) return won();
+  show(`<div class="hunt"><h2>Wer war es?</h2><div>${sus.map(p => `<figure data-s="${p}">${face(p)}<figcaption>${PEOPLE[p].n}</figcaption></figure>`).join('')}</div><p>Antippen zum Überspringen</p></div>`, 'fin');
+  skip = won;
+  const beat = 620, end = 700 + free.length * beat;
+  for (let t = 0; t < end + 700; t += 55) hiss(t / 1000, .07, .1 + .35 * t / end, 190);
+  free.forEach((p, i) => later(() => { const f = document.querySelector(`[data-s="${p}"]`); f.classList.add('out'); f.lastChild.textContent = 'unschuldig'; tone(150, 0, .22, .5, 'sine', 60); }, 700 + i * beat));
+  later(() => document.querySelector(`[data-s="${k}"]`).classList.add('last'), end - 200);
+  later(won, end + 800);
+}
+function won(){
+  timers.forEach(clearTimeout); timers = []; skip = null;
+  if (audio && !calm() && audio.currentTime < .1) audio.resume?.();
+  const k = K.killer, f = PEOPLE[k], n = Object.keys(S.done).length, rank = RANKS.find(r => n >= r[0])[1], up = RANKS.some(r => r[0] === n);
+  show(`<div class="won"><div class="rays"></div><div class="blue l"></div><div class="blue r"></div><div class="mug">${face(k)}<i></i></div><div class="stamp">Überführt!</div><h2>${f.n} war es!</h2><p>${f.job} ${f.n} war mit Viktor allein ${ROOMS[K.room[K.pos[k]]].at}. Das Motiv: ${MOTIVE[k][K.no % 3]}</p><p class="rank">${n === 1 ? 'Dein erster gelöster Fall.' : `${n} Fälle gelöst.`} ${up ? 'Neuer Rang' : 'Dein Rang'}: ${rank}</p><button class="big" data-do="next">Nächster Fall</button><button class="plain" data-do="close">Aufstellung ansehen</button><button class="mute" data-do="mute">${S.mute ? 'Ton einschalten' : 'Ton ausschalten'}</button></div>${calm() ? '' : '<canvas id="conf"></canvas>'}`, 'fin');
+  hiss(0, .9, .7, 3200); tone(98, 0, .7, .6, 'sine', 45);
+  [[392, .12, .16], [523, .3, .16], [659, .48, .16], [784, .66, .3], [659, .98, .14], [784, 1.14, 1.2]].forEach(([h, t, l]) => { tone(h, t, l + .12, .2, 'sawtooth'); tone(h / 2, t, l + .12, .22); });
+  [523, 659].forEach(h => tone(h, 1.14, 1.3, .13, 'sawtooth'));
+  hiss(1.27, .25, 1, 260); hiss(1.3, .9, .45, 4200);
+  if (!calm()) confetti();
+}
+function confetti(){
+  const c = $('conf'), x = c.getContext('2d'), w = c.width = innerWidth, h = c.height = innerHeight, col = ['#ffd21f', '#d92b3a', '#fff8e6', '#4a8fc9', '#4f9b62', '#f2a03d'];
+  const bits = Array.from({length:170}, (_, i) => { const l = i % 2, wait = i < 110 ? 0 : 1.2; return {x:l ? -10 : w + 10, y:h * .62, vx:(l ? 1 : -1) * (.25 + Math.random()) * w * .95, vy:-(.55 + Math.random() * .75) * h, s:6 + Math.random() * 7, r:Math.random() * 6, v:Math.random() * 10 - 5, c:col[i % 6], wait}; });
+  let last = performance.now(), age = 0;
+  (function step(now){
+    if (!c.isConnected) return;
+    const d = Math.min(.04, Math.max(0, (now - last) / 1000)); last = now; age += d; x.clearRect(0, 0, w, h);
+    for (const b of bits){ if (age < b.wait) continue; b.vy += h * .95 * d; b.vx *= 1 - 1.1 * d; if (b.vy > h * .3) b.vy = h * .3; b.x += b.vx * d; b.y += b.vy * d; b.r += b.v * d;
+      x.save(); x.translate(b.x, b.y); x.rotate(b.r); x.scale(1, Math.cos(b.r * 2)); x.fillStyle = b.c; x.fillRect(-b.s / 2, -b.s / 3, b.s, b.s * .66); x.restore(); }
+    if (age < 7) requestAnimationFrame(step); else c.remove();
+  })(last);
+}
+const show = (h, cls = '') => { $('dlg').className = cls; $('dlg').innerHTML = h; if (!$('dlg').open) $('dlg').showModal(); $('dlg').scrollTop = 0; };
+// Beispiel der Einführung: 3 x 3 Felder, Berta (1), Anton (0) und Viktor
+const DEMO = {n:3, room:['kueche', 'kueche', 'wiese', 'kueche', 'kueche', 'wiese', 'wiese', 'wiese', 'wiese'], thing:['herd', '', '', '', '', 'liege', '', 'baum', '']};
+function demo(pos, mark){
+  const g = planSVG(DEMO, 32), at = Object.values(pos), dots = DEMO.thing.map((t, c) => isFree(DEMO, c) && !at.includes(c) && at.some(q => q % 3 === c % 3 || Math.floor(q / 3) === Math.floor(c / 3)) ? `<circle cx="${c % 3 * 100 + 50}" cy="${Math.floor(c / 3) * 100 + 55}" r="9" fill="#1b1420" opacity=".45"/>` : '').join('');
+  return `<svg viewBox="${g.box}" aria-hidden="true" style="font-weight:700">${g.base}${dots}${Object.entries(pos).map(([p, c]) => `<g transform="translate(${c % 3 * 100 + 18} ${Math.floor(c / 3) * 100 + 32})">${face(p).replace('<svg ', '<svg width="64" height="64" ')}${mark?.includes(+p) ? '<circle cx="32" cy="32" r="33" fill="none" stroke="#d92b3a" stroke-width="8"/>' : ''}</g>`).join('')}${g.names}</svg>`;
+}
+const rules = () => { const t = f => Object.keys(THINGS).filter(k => !!THINGS[k].s === f).map(k => `<div>${icon(k)}${THINGS[k].n}</div>`).join(''), step = (pic, txt) => `<div class="step">${pic}<p>${txt}</p></div>`;
+  show(`<h2>Einführung</h2><p>Gutsverwalter Viktor ist tot. Finde heraus, wo alle zur Tatzeit waren. Wer mit Viktor allein im Raum war, hat ihn umgebracht.</p>
+<h3>Die Grundregeln</h3><ul><li>In jeder Reihe und in jeder Spalte steht genau eine Person.</li><li>Alle Verdächtigen haben einen Hinweis, und jeder Hinweis stimmt. Niemand lügt.</li><li>Viktor hat keinen Hinweis. Für ihn bleibt am Ende genau ein Feld übrig.</li><li>Manche Möbel versperren ihr Feld, auf anderen kann jemand sitzen, liegen oder stehen.</li></ul>
+<h3>Ein kleines Beispiel</h3>${step(demo({}), 'Zwei Hinweise: <b>Anton</b> lag in einem Liegestuhl. <b>Berta</b> war direkt neben einem Herd.')}
+${step(demo({0:5}), 'Es gibt nur einen Liegestuhl, also liegt <b>Anton</b> dort. Seine Reihe und seine Spalte sind damit vergeben. Das zeigen die Punkte.')}
+${step(demo({0:5, 1:1}), 'Neben dem Herd sind zwei Felder. Das untere liegt in Antons Reihe, also steht <b>Berta</b> rechts vom Herd.')}
+${step(demo({0:5, 1:1, 6:6}, [0, 6]), 'Für <b>Viktor</b> bleibt nur das Feld unten links. Er ist mit Anton allein auf der Wiese. Anton war es!')}
+<h3>So fängst du an</h3><ul><li>Beginne mit Hinweisen, zu denen nur wenige Felder passen, etwa einem Sofa oder einem kleinen Raum.</li><li>Schau nach jeder Person noch einmal auf die anderen Hinweise. Oft ist nun ein Feld weniger möglich.</li><li>Hängt ein Hinweis von jemand anderem ab, merke dir mit „Notiz“ die möglichen Felder.</li><li>Raten musst du nie. Jeder Fall hat genau eine Lösung.</li></ul>
+<h3>Was die Hinweise bedeuten</h3><ul><li><b>Direkt neben:</b> links, rechts, darüber oder darunter, und immer im selben Raum.</li><li><b>Ganz oben, weiter links und Ähnliches:</b> gilt für den ganzen Plan, nicht nur für den Raum.</li><li><b>Allein im Raum:</b> Niemand sonst war dort, auch Viktor nicht.</li><li><b>Raum:</b> jeder Ort mit Namen, auch draußen. Im Freien sind Balkon, Terrasse, Hof, Wiese, Teich und Wald.</li></ul>
+<h3>Bedienung</h3><ul><li>Tippe auf eine Person, dann auf ihr Feld. Noch einmal auf das Feld getippt, ist sie wieder weg.</li><li><b>Notiz</b> merkt mögliche Felder, <b>Zurück</b> nimmt den letzten Schritt zurück, <b>Leeren</b> räumt den Plan ab.</li><li><b>Tipp</b> zeigt, wer als Nächstes dran ist. Beim zweiten Mal wird die Person für dich gesetzt.</li><li>Stehen alle, erscheint <b>Täter überführen</b>.</li></ul>
+<h3>Diese Dinge versperren ihr Feld</h3><div class="things">${t(false)}</div><h3>Hier kann jemand sein</h3><div class="things">${t(true)}</div><p></p><button class="big" data-do="close">Alles klar</button>`); };
 
 $('levels').onclick = e => { const b = e.target.closest('button'); if (!b) return; open(+b.dataset.l, S.no[b.dataset.l]); if (!S.seen){ S.seen = true; save(); rules(); } };
 $('how').onclick = $('help').onclick = () => { S.seen = true; save(); rules(); };
@@ -530,7 +626,8 @@ $('undo').onclick = () => { if (!past.length) return; S.play[id()] = JSON.parse(
 $('tip').onclick = tip;
 $('clear').onclick = () => { const p = P(); if (!Object.keys(p.pos).length && !Object.keys(p.notes).length) return; keep(); S.play[id()] = {pos:{}, notes:{}}; tipFor = -1; msg = {head:'Plan geleert', text:'Mit „Zurück“ holst du alles wieder.'}; change(); };
 $('solve').onclick = solve;
-$('dlg').onclick = e => { const d = e.target.dataset.do;
+$('dlg').onclose = hush;
+$('dlg').onclick = e => { const d = e.target.dataset.do; if (skip) return skip(); if (d === 'mute'){ S.mute = !S.mute; save(); e.target.textContent = S.mute ? 'Ton einschalten' : 'Ton ausschalten'; if (S.mute) hush(); return; }
   if (d === 'wipe'){ e.target.textContent = 'Wirklich alles löschen?'; e.target.dataset.do = 'wipe2'; return; }
   if (d === 'wipe2'){ S = {v:3, view:'home', level:0, no:[1, 1, 1], done:{}, play:{}, seen:false}; home(); try { [KEY, ...OLD].forEach(k => localStorage.removeItem(k)); } catch {} }
   if (d) $('dlg').close(); if (d === 'next') open(S.level, K.no + 1); };
