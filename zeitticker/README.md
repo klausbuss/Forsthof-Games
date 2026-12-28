@@ -2,7 +2,7 @@
 
 Ein schnelles Wortspiel mit einem Handy, für 2 bis 14 Personen, auf Deutsch.
 
-Lunte anzünden, passendes Wort rufen, Handy weitergeben. Wann es knallt, weiß niemand. Wer das Handy dann hält, bekommt einen Punkt. Am Ende gewinnt, wer die wenigsten hat.
+Das Handy steht für alle sichtbar auf dem Tisch, hochkant oder quer. Lunte anzünden, passendes Wort rufen, einen Gegenstand weitergeben. Wann es knallt, weiß niemand. Wer den Gegenstand dann hält, bekommt einen Punkt. Am Ende gewinnt, wer die wenigsten hat.
 
 - fünf Kartenarten, einzeln abschaltbar: Silbe, Thema, Reim, Wortkette und Buchstabensalat
 - Brenndauer kurz (5 bis 20 Sekunden), normal (10 bis 40) oder lang (20 bis 70)
