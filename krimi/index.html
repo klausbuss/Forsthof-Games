@@ -44,7 +44,7 @@ dialog h3+p{margin-top:4px}
 #cells{position:absolute;inset:0;display:grid}
 #cells button{position:relative;min-height:0;display:grid;place-items:center;border-radius:4px}
 #cells button:focus-visible{outline-color:var(--red);outline-offset:-3px;z-index:2}
-#cells .shut::after{content:"";position:absolute;width:14%;height:14%;border-radius:50%;background:#1b142066}
+#cells .shut::after{content:"";position:absolute;width:26%;height:26%;opacity:.55;background:linear-gradient(45deg,transparent 42%,#1b1420 42% 58%,transparent 58%),linear-gradient(-45deg,transparent 42%,#1b1420 42% 58%,transparent 58%)}
 #cells .tok{width:86%;pointer-events:none}
 #cells .bad .tok{outline:4px solid var(--red);border-radius:50%}
 #cells .sel .tok{outline:4px solid var(--ink);border-radius:50%}
@@ -598,14 +598,14 @@ const show = (h, cls = '') => { $('dlg').className = cls; $('dlg').innerHTML = h
 // Beispiel der Einführung: 3 x 3 Felder, Berta (1), Anton (0) und Viktor
 const DEMO = {n:3, room:['kueche', 'kueche', 'wiese', 'kueche', 'kueche', 'wiese', 'wiese', 'wiese', 'wiese'], thing:['herd', '', '', '', '', 'liege', '', 'baum', '']};
 function demo(pos, mark){
-  const g = planSVG(DEMO, 32), at = Object.values(pos), dots = DEMO.thing.map((t, c) => isFree(DEMO, c) && !at.includes(c) && at.some(q => q % 3 === c % 3 || Math.floor(q / 3) === Math.floor(c / 3)) ? `<circle cx="${c % 3 * 100 + 50}" cy="${Math.floor(c / 3) * 100 + 55}" r="9" fill="#1b1420" opacity=".45"/>` : '').join('');
-  return `<svg viewBox="${g.box}" aria-hidden="true" style="font-weight:700">${g.base}${dots}${Object.entries(pos).map(([p, c]) => `<g transform="translate(${c % 3 * 100 + 18} ${Math.floor(c / 3) * 100 + 32})">${face(p).replace('<svg ', '<svg width="64" height="64" ')}${mark?.includes(+p) ? '<circle cx="32" cy="32" r="33" fill="none" stroke="#d92b3a" stroke-width="8"/>' : ''}</g>`).join('')}${g.names}</svg>`;
+  const g = planSVG(DEMO, 32), at = Object.values(pos), marks = DEMO.thing.map((t, c) => isFree(DEMO, c) && !at.includes(c) && at.some(q => q % 3 === c % 3 || Math.floor(q / 3) === Math.floor(c / 3)) ? `<path d="M${c % 3 * 100 + 38} ${Math.floor(c / 3) * 100 + 48}l24 24m0-24-24 24" stroke="#1b1420" stroke-width="6" opacity=".55"/>` : '').join('');
+  return `<svg viewBox="${g.box}" aria-hidden="true" style="font-weight:700">${g.base}${marks}${Object.entries(pos).map(([p, c]) => `<g transform="translate(${c % 3 * 100 + 18} ${Math.floor(c / 3) * 100 + 32})">${face(p).replace('<svg ', '<svg width="64" height="64" ')}${mark?.includes(+p) ? '<circle cx="32" cy="32" r="33" fill="none" stroke="#d92b3a" stroke-width="8"/>' : ''}</g>`).join('')}${g.names}</svg>`;
 }
 const rules = () => { const t = f => Object.keys(THINGS).filter(k => !!THINGS[k].s === f).map(k => `<div>${icon(k)}${THINGS[k].n}</div>`).join(''), step = (pic, txt) => `<div class="step">${pic}<p>${txt}</p></div>`;
   show(`<h2>Einführung</h2><p>Gutsverwalter Viktor ist tot. Finde heraus, wo alle zur Tatzeit waren. Wer mit Viktor allein im Raum war, hat ihn umgebracht.</p>
 <h3>Die Grundregeln</h3><ul><li>In jeder Reihe und in jeder Spalte steht genau eine Person.</li><li>Alle Verdächtigen haben einen Hinweis, und jeder Hinweis stimmt. Niemand lügt.</li><li>Viktor hat keinen Hinweis. Für ihn bleibt am Ende genau ein Feld übrig.</li><li>Manche Möbel versperren ihr Feld, auf anderen kann jemand sitzen, liegen oder stehen.</li></ul>
 <h3>Ein kleines Beispiel</h3>${step(demo({}), 'Zwei Hinweise: <b>Anton</b> lag in einem Liegestuhl. <b>Berta</b> war direkt neben einem Herd.')}
-${step(demo({0:5}), 'Es gibt nur einen Liegestuhl, also liegt <b>Anton</b> dort. Seine Reihe und seine Spalte sind damit vergeben. Das zeigen die Punkte.')}
+${step(demo({0:5}), 'Es gibt nur einen Liegestuhl, also liegt <b>Anton</b> dort. Seine Reihe und seine Spalte sind damit vergeben. Das zeigen die kleinen Kreuze.')}
 ${step(demo({0:5, 1:1}), 'Neben dem Herd sind zwei Felder. Das untere liegt in Antons Reihe, also steht <b>Berta</b> rechts vom Herd.')}
 ${step(demo({0:5, 1:1, 6:6}, [0, 6]), 'Für <b>Viktor</b> bleibt nur das Feld unten links. Er ist mit Anton allein auf der Wiese. Anton war es!')}
 <h3>So fängst du an</h3><ul><li>Beginne mit Hinweisen, zu denen nur wenige Felder passen, etwa einem Sofa oder einem kleinen Raum.</li><li>Schau nach jeder Person noch einmal auf die anderen Hinweise. Oft ist nun ein Feld weniger möglich.</li><li>Hängt ein Hinweis von jemand anderem ab, merke dir mit „Notiz“ die möglichen Felder.</li><li>Raten musst du nie. Jeder Fall hat genau eine Lösung.</li></ul>
