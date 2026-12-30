@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="de"><head><meta charset="utf-8"><title>Wortschwindel</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+:root{--bg:#f6f1e7;--fg:#1f1b16;--card:#fffdf8;--line:#d8cdb8;--acc:#8a2b1d;--on:#fff}
+@media(prefers-color-scheme:dark){:root{--bg:#17140f;--fg:#f0e9dc;--card:#221e17;--line:#453d2f;--acc:#e07a5f;--on:#17140f}}
+body{margin:0;background:var(--bg);color:var(--fg);font:17px/1.45 system-ui,sans-serif}
+main{max-width:480px;margin:auto;padding:20px 16px 48px}
+h1,h2{font-family:Georgia,serif;margin:.3em 0}h2{font-size:1.9rem;overflow-wrap:anywhere}
+input,textarea,button{font:inherit;box-sizing:border-box;width:100%;border-radius:10px;border:1px solid var(--line);padding:13px;margin:6px 0;background:var(--card);color:var(--fg)}
+button{background:var(--acc);color:var(--on);border:0;font-weight:600}
+button.alt{background:var(--card);color:var(--fg);border:1px solid var(--line);font-weight:400;text-align:left}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px;margin:8px 0;overflow-wrap:anywhere}
+.real{border:2px solid var(--acc)}small{opacity:.7}
+table{width:100%;border-collapse:collapse;margin:8px 0;font-size:.9rem}td,th{border-bottom:1px solid var(--line);padding:6px 4px;text-align:left;overflow-wrap:anywhere}.row{display:flex;gap:8px}.row button{text-align:center}#qr{background:#fff;padding:12px;width:200px;margin:12px auto}
+</style></head><body><main id="app"></main>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/peerjs/1.5.4/peerjs.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script>
+const W=`Petrichor|Geruch von Regen auf trockener Erde
+Defenestration|Das Hinauswerfen einer Person aus dem Fenster
+Borborygmus|Hörbares Gluckern und Knurren im Bauch
+Sesquipedal|Sehr lang, besonders von Wörtern gesagt
+Glabella|Haarlose Stelle zwischen den Augenbrauen
+Philtrum|Rinne zwischen Nase und Oberlippe
+Tittel|Der Punkt auf dem kleinen i
+Pareidolie|Das Erkennen von Gesichtern in Gegenständen
+Apophänie|Das Sehen von Mustern in zufälligen Daten
+Tmesis|Trennung eines Wortes durch einen Einschub
+Zeugma|Stilfigur, bei der ein Verb ungleiche Satzteile verbindet
+Haplologie|Wegfall einer von zwei ähnlichen Silben
+Palimpsest|Abgeschabtes und neu beschriebenes Schriftstück
+Menetekel|Unheilverkündendes Warnzeichen
+Sternutation|Das Niesen
+Horripilation|Das Entstehen einer Gänsehaut
+Singultus|Der Schluckauf
+Epistaxis|Das Nasenbluten
+Lemniskate|Kurve in Form einer liegenden Acht
+Nyktinastie|Schlafbewegung von Pflanzen bei Nacht
+Myrmekologie|Die Wissenschaft von den Ameisen
+Vexillologie|Die Flaggenkunde
+Oneiromantie|Weissagung aus Träumen
+Gallimathias|Verworrenes, unsinniges Gerede
+Quisquilien|Belanglose Kleinigkeiten
+Eskamotieren|Etwas durch einen Trick verschwinden lassen
+Limikolen|Watvögel
+Xerophil|Trockenheit liebend
+Paraphernalien|Zubehör und Utensilien
+Kairos|Der günstige Augenblick`.split("\n").map(l=>l.split("|"));
+const PRE="wortschwindel-kb-",app=document.getElementById("app");
+const store={get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+let myId=store.get("ws-id");if(!myId){myId=Math.random().toString(36).slice(2,10);store.set("ws-id",myId)}
+let code=location.hash.slice(1).toUpperCase(),name=store.get("ws-name")||"",isHost=false,H=null,V=null,peer=null,conn=null,conns={},msg="",draft="",shown="";
+function el(t,txt,cls){const e=document.createElement(t);if(txt!=null)e.textContent=txt;if(cls)e.className=cls;app.append(e);return e}
+function btn(t,f,cls){const b=el("button",t,cls);b.onclick=f;return b}
+const tidy=s=>{s=String(s).trim().replace(/\s+/g," ").replace(/[.!]+$/,"").slice(0,120);return s.charAt(0).toUpperCase()+s.slice(1)};
+const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+
+/* ---- Spielleitung (Gastgeber-Handy) ---- */
+function freshHost(){return{code,phase:"lobby",players:[],used:[],choices:[],w:null,fakes:{},votes:{},opts:[],round:0}}
+const byId=id=>H.players.find(p=>p.id===id);
+function view(id){const v={code,phase:H.phase,round:H.round,you:id,players:H.players.map(p=>({id:p.id,n:p.n,s:p.s,hit:p.hit||0,fool:p.fool||0,done:H.phase==="write"?p.id in H.fakes:H.phase==="vote"?p.id in H.votes:false}))};
+if(H.w!==null&&H.phase!=="pick"&&H.phase!=="lobby")v.word=W[H.w][0];
+const M=id===myId;if(M)v.master=true;
+if(H.phase==="vote")v.opts=H.opts.map((o,i)=>M?{i,t:o.t,real:o.real,by:o.by.map(x=>byId(x).n),picked:Object.keys(H.votes).filter(p=>H.votes[p]===i).map(p=>byId(p).n)}:{i,own:o.by.includes(id)});
+if(H.phase==="result")v.opts=H.opts.map((o,i)=>({i,t:o.t,real:o.real,by:o.by.map(x=>byId(x).n),picked:Object.keys(H.votes).filter(p=>H.votes[p]===i).map(p=>byId(p).n)}));
+return v}
+function publish(){store.set("ws-host",H);for(const id in conns)if(byId(id)&&conns[id].open)conns[id].send({type:"state",v:view(id)});V=view(myId);render()}
+function toChoose(){let free=W.map((_,i)=>i).filter(i=>!H.used.includes(i));if(free.length<3){H.used=[];free=W.map((_,i)=>i)}H.choices=shuffle(free).slice(0,3);H.phase="pick";publish()}
+function startRound(w){H.w=w;H.used.push(w);H.round++;H.fakes={};H.votes={};H.opts=[];H.phase="write";publish()}
+function toVote(){const o=[{t:W[H.w][1],by:[],real:true}];for(const id in H.fakes){const t=H.fakes[id],same=o.find(x=>x.t.toLowerCase()===t.toLowerCase());if(same){if(!same.real)same.by.push(id)}else o.push({t,by:[id],real:false})}H.opts=shuffle(o);H.phase="vote";publish()}
+function toResult(){for(const p in H.votes){const o=H.opts[H.votes[p]];if(o.real){const x=byId(p);x.s+=2;x.hit=(x.hit||0)+1}else o.by.forEach(id=>{const x=byId(id);x.s+=1;x.fool=(x.fool||0)+1})}H.phase="result";publish()}
+function give(id,d){byId(id).s+=d;publish()}
+function handle(id,m){if(!m||typeof m!=="object")return;
+if(m.type==="join"){const n=String(m.name||"").trim().slice(0,20);if(!n)return;let p=byId(id);
+if(!p){if(H.players.some(x=>x.n.toLowerCase()===n.toLowerCase())||H.players.length>=20){const c=conns[id];if(c)c.send({type:"error",text:"Name schon vergeben oder Runde voll."});return}H.players.push({id,n,s:0})}}
+else if(!byId(id))return;
+else if(m.type==="fake"&&H.phase==="write"){const t=tidy(m.text||"");if(t)H.fakes[id]=t;if(H.players.every(p=>p.id in H.fakes))return toVote()}
+else if(m.type==="vote"&&H.phase==="vote"){const o=H.opts[m.i];if(o&&!o.by.includes(id))H.votes[id]=m.i;}
+publish()}
+function host(resume){isHost=true;H=resume||null;if(H)code=H.code;else{code=Array.from({length:4},()=>"ABCDEFGHJKMNPQRSTUVWXYZ"[Math.random()*23|0]).join("");H=freshHost()}
+location.hash=code;H.players=H.players.filter(p=>p.id!==myId);
+msg="Verbinde …";render();peer=new Peer(PRE+code);
+peer.on("open",()=>{msg="";publish()});
+peer.on("connection",c=>{let id=null;c.on("data",m=>{if(m&&m.type==="join"&&typeof m.id==="string"&&m.id!==myId){id=m.id;conns[id]=c}if(id)handle(id,m)})});
+peer.on("disconnected",()=>{if(!peer.destroyed)peer.reconnect()});
+peer.on("error",e=>{if(e.type==="unavailable-id")setTimeout(()=>host(H),3000);else{msg="Verbindungsfehler: "+e.type;render()}})}
+
+/* ---- Mitspieler ---- */
+function join(){msg="Verbinde …";render();if(peer)peer.destroy();peer=new Peer();
+peer.on("open",()=>{conn=peer.connect(PRE+code,{reliable:true});
+conn.on("open",()=>{msg="";conn.send({type:"join",id:myId,name})});
+conn.on("data",m=>{if(m.type==="state"){V=m.v;msg="";render()}else if(m.type==="error"){msg=m.text;V=null;render()}});
+conn.on("close",()=>{msg="Verbindung verloren.";render()})});
+peer.on("error",e=>{msg=e.type==="peer-unavailable"?"Spiel nicht gefunden. Ist das Gastgeber-Handy wach?":"Verbindungsfehler: "+e.type;render()})}
+function send(m){if(isHost)handle(myId,m);else if(conn&&conn.open)conn.send(m);else join()}
+
+/* ---- Anzeige ---- */
+let showStats=false;
+function stats(){const t=el("table"),row=(c,tag)=>{const r=t.insertRow();c.forEach(x=>{const d=document.createElement(tag||"td");d.textContent=x;r.append(d)})};
+row(["Platz","Name","Richtig","Rein­gelegt","Punkte"],"th");const l=[...V.players].sort((a,b)=>b.s-a.s);l.forEach(p=>row([l.findIndex(q=>q.s===p.s)+1,p.n,p.hit,p.fool,p.s]))}
+function start(create){if(!name.trim()){msg="Bitte deinen Namen eingeben.";return render()}store.set("ws-name",name);if(create)host();else{if(code.length!==4){msg="Code hat 4 Buchstaben.";return render()}location.hash=code;join()}}
+function input(tag,value,ph,set){const f=el(tag);f.value=value;f.placeholder=ph;f.oninput=()=>set(f.value);return f}
+function render(){const key=V?V.phase+V.round:"start";if(key!==shown){shown=key;draft="";scrollTo(0,0)}
+const a=document.activeElement,keep=a&&a.id==="draft"?a.selectionStart:null;app.textContent="";if(msg)el("div",msg,"card");
+if(!V){el("h1","Wortschwindel");input("input",name,"Dein Name",v=>name=v).maxLength=20;
+input("input",code,"Spielcode (zum Mitspielen)",v=>code=v.trim().toUpperCase()).maxLength=4;btn("Mitspielen",()=>start(false));
+btn("Neues Spiel als Master eröffnen",()=>start(true),"alt");const old=store.get("ws-host");if(old&&name)btn("Mein Spiel "+old.code+" fortsetzen",()=>host(old),"alt");return}
+if(!isHost&&conn&&!conn.open)btn("Neu verbinden",join);
+if(isHost&&V.round){btn(showStats?"Zwischenstand ausblenden":"Zwischenstand",()=>{showStats=!showStats;render()},"alt");if(showStats){el("small","Nach "+(V.phase==="result"?V.round:V.round-1)+" Runde(n)");stats()}}
+const me=V.players.find(p=>p.id===V.you),wait=V.players.filter(p=>!p.done).map(p=>p.n).join(", ");
+if(V.phase==="lobby"){el("small","Spielcode");el("h1",V.code);const url=location.href.split("#")[0]+"#"+V.code;
+if(window.QRCode&&location.protocol.startsWith("http")){const q=el("div");q.id="qr";new QRCode(q,{text:url,width:200,height:200})}
+el("p",isHost?"Du bist der Master. QR-Code scannen lassen oder Code ansagen.":"Du bist dabei.");V.players.forEach(p=>el("div",p.n,"card"));
+if(isHost){const b=btn("Los geht’s",toChoose);if(V.players.length<2){b.disabled=true;b.textContent="Mindestens 2 Mitspieler"}}else el("p","Warte auf den Start …")}
+else if(V.phase==="pick"){if(isHost){el("h2","Wähle ein Wort");H.choices.forEach(i=>btn(W[i][0]+" – "+W[i][1],()=>startRound(i),"alt"));btn("Andere Wörter",toChoose)}else el("p","Das Wort wird ausgesucht …")}
+else if(V.phase==="write"){el("small","Runde "+V.round);el("h2",V.word);
+if(isHost){el("p",wait?"Es fehlen: "+wait:"");const x=btn("Ohne die Fehlenden weiter",toVote,"alt");if(!Object.keys(H.fakes).length)x.disabled=true}
+else if(me.done)el("p","Gespeichert. Gleich liest der Master vor.");
+else{const t=input("textarea",draft,"Erfinde eine Erklärung wie im Lexikon",v=>draft=v);t.id="draft";t.rows=3;t.maxLength=120;if(keep!==null){t.focus();t.setSelectionRange(keep,keep)}
+btn("Abschicken",()=>{if(draft.trim())send({type:"fake",text:draft})})}}
+else if(V.phase==="vote"){el("h2",V.word);
+if(isHost){el("p","Lies alle Erklärungen mit Nummer vor. Nur du siehst, wer was geschrieben hat.");
+V.opts.forEach((o,n)=>el("div",(n+1)+". "+o.t+" ("+(o.real?"ECHT":o.by.join(" & "))+")","card"+(o.real?" real":"")));
+el("p",wait?"Es fehlen noch: "+wait:"Alle haben getippt.");btn("Auflösen und Punkte vergeben",toResult)}
+else if(me.done)el("p","Abgestimmt. Der Master löst gleich auf.");
+else{el("p","Hör zu und tippe auf die Nummer, die du für echt hältst.");V.opts.forEach((o,n)=>{const x=btn("Nummer "+(n+1)+(o.own?" (deine)":""),()=>send({type:"vote",i:o.i}),"alt");x.disabled=o.own})}}
+else{el("h2",V.word);
+if(isHost){V.opts.forEach((o,n)=>el("div",(n+1)+". "+o.t+" – "+(o.real?"ECHT":"von "+o.by.join(" & "))+" · getippt: "+(o.picked.join(", ")||"niemand"),"card"+(o.real?" real":"")));
+el("h1","Punkte");el("p","Vorschlag ist schon eingetragen, du kannst ihn ändern.");
+V.players.forEach(p=>{el("div",p.n+": "+p.s,"card");const r=el("div");r.className="row";[["−1",-1],["+1",1]].forEach(([t,d])=>r.append(btn(t,()=>give(p.id,d),"alt")))});btn("Nächstes Wort",toChoose)}
+else{const real=V.opts.find(o=>o.real);el("div","Echt ist: "+real.t,"card real");el("h1","Punktestand");[...V.players].sort((x,y)=>y.s-x.s).forEach(p=>el("div",p.n+": "+p.s,"card"))}}}
+document.addEventListener("visibilitychange",()=>{if(!document.hidden&&!isHost&&V&&conn&&!conn.open)join()});
+render();
+</script></body></html>
