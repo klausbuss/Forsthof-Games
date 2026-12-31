@@ -2,7 +2,7 @@
 <html lang="de"><head><meta charset="utf-8"><title>Wortschwindel</title>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <style>
-:root{--bg:#f6f1e7;--fg:#1f1b16;--card:#fffdf8;--line:#d8cdb8;--acc:#8a2b1d;--on:#fff}
+:root{--bg:#f1e6cc;--fg:#1f1b16;--card:#fffdf8;--line:#d8cdb8;--acc:#8a2b1d;--on:#fff}
 @media(prefers-color-scheme:dark){:root{--bg:#17140f;--fg:#f0e9dc;--card:#221e17;--line:#453d2f;--acc:#e07a5f;--on:#17140f}}
 body{margin:0;background:var(--bg);color:var(--fg);font:17px/1.45 system-ui,sans-serif}
 main{max-width:480px;margin:auto;padding:20px 16px 48px}
@@ -12,8 +12,11 @@ button{background:var(--acc);color:var(--on);border:0;font-weight:600}
 button.alt{background:var(--card);color:var(--fg);border:1px solid var(--line);font-weight:400;text-align:left}
 .card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px;margin:8px 0;overflow-wrap:anywhere}
 .real{border:2px solid var(--acc)}small{opacity:.7}
-table{width:100%;border-collapse:collapse;margin:8px 0;font-size:.9rem}td,th{border-bottom:1px solid var(--line);padding:6px 4px;text-align:left;overflow-wrap:anywhere}.row{display:flex;gap:8px}.row button{text-align:center}#qr{background:#fff;padding:12px;width:200px;margin:12px auto}
+table{width:100%;border-collapse:collapse;margin:8px 0;font-size:.9rem}td,th{border-bottom:1px solid var(--line);padding:6px 4px;text-align:left;overflow-wrap:anywhere}.row{display:flex;gap:8px}.row button{text-align:center}.pic{display:block;width:100%;height:auto;border-radius:10px;border:3px double var(--line)}#qr{background:#fff;padding:12px;width:200px;margin:12px auto}
 </style></head><body><main id="app"></main>
+<footer style="max-width:480px;margin:auto;padding:0 16px 24px;font-size:.85rem"><details><summary>Impressum &amp; Datenschutz</summary>
+<p>Impressum: siehe <a href="../">Forsthof Games</a>.</p>
+<p>Gespeichert werden im Browser dein Name, eine zufällige Kennung und beim Master der Spielstand. Zum Verbinden der Handys nutzt das Spiel den Dienst PeerJS, die Programmbibliotheken kommen von jsDelivr. Beide erfahren dabei deine IP-Adresse; Mitspielende können sie durch die direkte Verbindung ebenfalls erhalten.</p></details></footer>
 <script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
 <script>
@@ -50,7 +53,7 @@ Kairos|Der günstige Augenblick`.split("\n").map(l=>l.split("|"));
 const PRE="wortschwindel-kb-",app=document.getElementById("app");
 const store={get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 let myId=store.get("ws-id");if(!myId){myId=Math.random().toString(36).slice(2,10);store.set("ws-id",myId)}
-let code=location.hash.slice(1).toUpperCase(),name=store.get("ws-name")||"",isHost=false,H=null,V=null,peer=null,conn=null,conns={},msg="",draft="",shown="";
+let code="FORSTHOF",name=store.get("ws-name")||"",isHost=false,H=null,V=null,peer=null,conn=null,conns={},msg="",draft="",shown="";
 function el(t,txt,cls){const e=document.createElement(t);if(txt!=null)e.textContent=txt;if(cls)e.className=cls;app.append(e);return e}
 function btn(t,f,cls){const b=el("button",t,cls);b.onclick=f;return b}
 const tidy=s=>{s=String(s).trim().replace(/\s+/g," ").replace(/[.!]+$/,"").slice(0,120);return s.charAt(0).toUpperCase()+s.slice(1)};
@@ -78,13 +81,13 @@ else if(!byId(id))return;
 else if(m.type==="fake"&&H.phase==="write"){const t=tidy(m.text||"");if(t)H.fakes[id]=t;if(H.players.every(p=>p.id in H.fakes))return toVote()}
 else if(m.type==="vote"&&H.phase==="vote"){const o=H.opts[m.i];if(o&&!o.by.includes(id))H.votes[id]=m.i;}
 publish()}
-function host(resume){isHost=true;H=resume||null;if(H)code=H.code;else{code=Array.from({length:4},()=>"ABCDEFGHJKMNPQRSTUVWXYZ"[Math.random()*23|0]).join("");H=freshHost()}
-location.hash=code;H.players=H.players.filter(p=>p.id!==myId);
+function host(resume){isHost=true;H=resume||null;if(H)H.code=code;else H=freshHost();
+H.players=H.players.filter(p=>p.id!==myId);
 msg="Verbinde …";render();peer=new Peer(PRE+code);
 peer.on("open",()=>{msg="";publish()});
 peer.on("connection",c=>{let id=null;c.on("data",m=>{if(m&&m.type==="join"&&typeof m.id==="string"&&m.id!==myId){id=m.id;conns[id]=c}if(id)handle(id,m)})});
 peer.on("disconnected",()=>{if(!peer.destroyed)peer.reconnect()});
-peer.on("error",e=>{if(e.type==="unavailable-id")setTimeout(()=>host(H),3000);else{msg="Verbindungsfehler: "+e.type;render()}})}
+peer.on("error",e=>{if(e.type==="unavailable-id"){msg="Ein Spiel läuft schon. Neuer Versuch …";render();peer.destroy();setTimeout(()=>host(H),3000)}else{msg="Verbindungsfehler: "+e.type;render()}})}
 
 /* ---- Mitspieler ---- */
 function join(){msg="Verbinde …";render();if(peer)peer.destroy();peer=new Peer();
@@ -99,19 +102,20 @@ function send(m){if(isHost)handle(myId,m);else if(conn&&conn.open)conn.send(m);e
 let showStats=false;
 function stats(){const t=el("table"),row=(c,tag)=>{const r=t.insertRow();c.forEach(x=>{const d=document.createElement(tag||"td");d.textContent=x;r.append(d)})};
 row(["Platz","Name","Richtig","Rein­gelegt","Punkte"],"th");const l=[...V.players].sort((a,b)=>b.s-a.s);l.forEach(p=>row([l.findIndex(q=>q.s===p.s)+1,p.n,p.hit,p.fool,p.s]))}
-function start(create){if(!name.trim()){msg="Bitte deinen Namen eingeben.";return render()}store.set("ws-name",name);if(create)host();else{if(code.length!==4){msg="Code hat 4 Buchstaben.";return render()}location.hash=code;join()}}
+function start(create){if(!name.trim()){msg="Bitte deinen Namen eingeben.";return render()}store.set("ws-name",name);if(create)host();else join()}
 function input(tag,value,ph,set){const f=el(tag);f.value=value;f.placeholder=ph;f.oninput=()=>set(f.value);return f}
+function banner(){const i=el("img");i.src="bild.svg";i.alt="Alte Lexikonbände, ein aufgeschlagenes Buch und eine Lupe";i.className="pic"}
 function render(){const key=V?V.phase+V.round:"start";if(key!==shown){shown=key;draft="";scrollTo(0,0)}
 const a=document.activeElement,keep=a&&a.id==="draft"?a.selectionStart:null;app.textContent="";if(msg)el("div",msg,"card");
-if(!V){el("h1","Wortschwindel");input("input",name,"Dein Name",v=>name=v).maxLength=20;
-input("input",code,"Spielcode (zum Mitspielen)",v=>code=v.trim().toUpperCase()).maxLength=4;btn("Mitspielen",()=>start(false));
-btn("Neues Spiel als Master eröffnen",()=>start(true),"alt");const old=store.get("ws-host");if(old&&name)btn("Mein Spiel "+old.code+" fortsetzen",()=>host(old),"alt");return}
+if(!V){banner();el("h1","Wortschwindel");el("p","Spielcode: FORSTHOF");input("input",name,"Dein Name",v=>name=v).maxLength=20;
+btn("Mitspielen",()=>start(false));
+btn("Neues Spiel als Master eröffnen",()=>start(true),"alt");const old=store.get("ws-host");if(old&&name)btn("Mein letztes Spiel fortsetzen",()=>host(old),"alt");return}
 if(!isHost&&conn&&!conn.open)btn("Neu verbinden",join);
 if(isHost&&V.round){btn(showStats?"Zwischenstand ausblenden":"Zwischenstand",()=>{showStats=!showStats;render()},"alt");if(showStats){el("small","Nach "+(V.phase==="result"?V.round:V.round-1)+" Runde(n)");stats()}}
 const me=V.players.find(p=>p.id===V.you),wait=V.players.filter(p=>!p.done).map(p=>p.n).join(", ");
-if(V.phase==="lobby"){el("small","Spielcode");el("h1",V.code);const url=location.href.split("#")[0]+"#"+V.code;
+if(V.phase==="lobby"){banner();el("small","Spielcode");el("h1",V.code);const url=location.href.split("#")[0];
 if(window.QRCode&&location.protocol.startsWith("http")){const q=el("div");q.id="qr";new QRCode(q,{text:url,width:200,height:200})}
-el("p",isHost?"Du bist der Master. QR-Code scannen lassen oder Code ansagen.":"Du bist dabei.");V.players.forEach(p=>el("div",p.n,"card"));
+el("p",isHost?"Du bist der Master. Die anderen scannen den QR-Code.":"Du bist dabei.");V.players.forEach(p=>el("div",p.n,"card"));
 if(isHost){const b=btn("Los geht’s",toChoose);if(V.players.length<2){b.disabled=true;b.textContent="Mindestens 2 Mitspieler"}}else el("p","Warte auf den Start …")}
 else if(V.phase==="pick"){if(isHost){el("h2","Wähle ein Wort");H.choices.forEach(i=>btn(W[i][0]+" – "+W[i][1],()=>startRound(i),"alt"));btn("Andere Wörter",toChoose)}else el("p","Das Wort wird ausgesucht …")}
 else if(V.phase==="write"){el("small","Runde "+V.round);el("h2",V.word);
