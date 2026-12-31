@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="de"><head><meta charset="utf-8">
 <title>Mord im Forsthof</title>
-<meta name="description" content="Ein Krimi-Logikrätsel fürs Handy auf Deutsch. Man setzt Verdächtige und das Opfer nach Hinweisen in den Raumplan eines Forsthofs, pro Reihe und Spalte nur eine Person, und überführt so den Täter. Drei Stufen, beliebig viele Fälle, gezeichnete Figuren, ein verschneites Fachwerkhaus mit Scheune, Teich und Steg bei Nacht. Eine Mischung aus Krimi und Sudoku.">
+<meta name="description" content="Ein Krimi-Logikrätsel fürs Handy auf Deutsch. Man setzt Verdächtige und das Opfer nach Hinweisen in den Raumplan eines Forsthofs, pro Reihe und Spalte nur eine Person, und überführt so den Täter. Drei Stufen, beliebig viele Fälle, gezeichnete Figuren, auf dem Startbild ein Foto des Fachwerkhauses in der Abenddämmerung. Eine Mischung aus Krimi und Sudoku.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="icon" href="icon.png">
 <link rel="apple-touch-icon" href="icon.png">
@@ -24,9 +24,12 @@ button{font:inherit;font-weight:700;line-height:1.15;color:inherit;background:no
 svg{display:block}
 /* Start */
 #home{max-width:560px;margin:auto;padding-bottom:32px}
-#scene{width:100%;height:auto}
-#home>div{padding:18px 16px 0}
-#home h1+p{margin:8px 0 18px;color:var(--soft)}
+#home header{position:relative;background:#123252}
+#home header img{display:block;width:100%;height:auto}
+#home header::after{content:"";position:absolute;inset:auto 0 0;height:24%;background:linear-gradient(#12382f00,var(--bg))}
+#home h1{position:absolute;top:22px;left:16px;right:16px;font-size:clamp(30px,11.4vw,60px)}
+#home>div{padding:2px 16px 0}
+#home>div>p{margin:0 0 16px;color:var(--soft)}
 #levels{display:grid;gap:10px}
 #levels button{display:flex;justify-content:space-between;align-items:center;gap:12px;width:100%;min-height:64px;padding:10px 16px;border-radius:12px;background:var(--paper);color:var(--ink);font-size:20px;text-align:left}
 #levels small{display:block;font-size:14px;font-weight:500;margin-top:3px}
@@ -101,31 +104,8 @@ dialog.fin{width:100%;height:100%;max-width:none;max-height:none;margin:0;border
 #cells .tok{animation:in .16s ease-out}@keyframes in{from{transform:scale(.6)}}}
 </style></head><body>
 <main id="home">
-<svg id="scene" viewBox="0 0 400 270" role="img" aria-label="Der Forsthof bei Nacht: verschneites Haus mit zwei Giebeln und rot leuchtendem Balkon, Holzscheune und Teich mit Steg. In einem Fenster steht eine Gestalt, auf dem Teich treibt ein Hut.">
-<defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0d2f3a"/><stop offset="1" stop-color="#4a8a76"/></linearGradient><linearGradient id="pond" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3b7f97"/><stop offset="1" stop-color="#123f55"/></linearGradient><path id="fir" d="M0-90 16-56H8L24-28H12L32 0H4V10H-4V0H-32L-12-28H-24L-8-56H-16Z"/>
-<g id="gable"><path fill="#8a4a38" d="M-40 0h80v34h-80z"/><path fill="#a05a45" d="M0-78 46 0h-92z"/><path stroke="#7c3f30" stroke-width="1.5" d="M-38 8h76M-38 16h76M-38 24h76M-14-46h28M-8-58h16"/><path fill="#5c2f25" d="M-26-26h52v22h-52z"/>
-<path fill="#ffd21f" d="M-21-24h17v20h-17zM4-24h17v20H4zM-6-56H6v13H-6zM-29 8h17v26h-17zM11 8h17v26H11z"/><path stroke="#fff8e6" stroke-width="1.6" fill="none" d="M-12.500-24v20M12.500-24v20M-6-56H6v13H-6zM0-56v13M-20.500 8v26M19.500 8v26"/>
-<path stroke="#e0b27a" stroke-width="4" fill="none" d="M-22-38h44M-34 34V2M34 34V2M0 34V2M-34 12l8-10M34 12 26 2M-8 2l8 10 8-10"/><path stroke="#e0b27a" stroke-width="3" fill="none" d="M-40-13h80M-40-1h80"/><path stroke="#c8935a" stroke-width="2" d="M-36-13v12M-30-13v12M-24-13v12M-18-13v12M-12-13v12M-6-13v12M0-13v12M6-13v12M12-13v12M18-13v12M24-13v12M30-13v12M36-13v12"/>
-<path fill="none" stroke="#e8d9bd" stroke-width="5" stroke-linejoin="round" d="M-50 5 0-80 50 5"/><path fill="none" stroke="#f3f7f9" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" d="M-48-3 0-84 48-3"/></g></defs>
-<path fill="url(#sky)" d="M0 0h400v270H0z"/><circle cx="292" cy="38" r="23" fill="#ffe98a"/><circle cx="283" cy="33" r="4.500" fill="#efd366"/><circle cx="299" cy="46" r="6" fill="#efd366"/>
-<g fill="#2b6456"><use href="#fir" x="14" y="140"/><use href="#fir" x="120" y="122"/><use href="#fir" x="160" y="116"/><use href="#fir" x="262" y="132"/><use href="#fir" x="304" y="138"/><use href="#fir" x="346" y="130"/><use href="#fir" x="388" y="138"/></g>
-<path fill="#a9bfd0" d="M0 150q200-20 400-4v124H0z"/>
-<path fill="#c23b45" d="M76 66h136v66H76z"/><path stroke="#a42e39" stroke-width="2" d="M96 76h106M96 86h106M96 96h106M96 106h106M96 116h106"/><path fill="#8a4a38" d="M96 130h96v34H96z"/><path fill="#8f2630" d="M112 82h64l8 10h-80z"/><path fill="#fff8e6" d="M112 92h64v17h-64z"/><path fill="#ffd21f" d="M115 95h13v12h-13zM130 95h13v12h-13zM145 95h13v12h-13zM160 95h13v12h-13z"/>
-<path fill="#fff8e6" d="M108 136h72v28h-72z"/><path fill="#ffd21f" d="M111 139h15v25h-15zM128 139h15v25h-15zM145 139h15v25h-15zM162 139h15v25h-15z"/><path fill="#1b1420" d="M129.500 164v-10q0-5 4-6a4.500 4.500 0 1 1 4 0q4 1 4 6v10z"/>
-<path fill="#472618" d="M164 52h12v18h-12z"/><path fill="none" stroke="#d9e4dc" stroke-width="5" stroke-linecap="round" opacity=".45" d="M170 46q-8-8 0-15t2-15"/>
-<path fill="#c23b45" d="M64 52 118 134H88zM212 52l-54 82h30z"/><use href="#gable" x="66" y="130"/><use href="#gable" x="214" y="130"/>
-<path fill="#ff3b3b" opacity=".5" d="M40 104h52v22H40z"/><g fill="#ffd0c4"><circle cx="34" cy="116" r="2.200"/><circle cx="45" cy="118" r="2.200"/><circle cx="56" cy="116" r="2.200"/><circle cx="67" cy="118" r="2.200"/><circle cx="78" cy="116" r="2.200"/><circle cx="89" cy="118" r="2.200"/><circle cx="98" cy="116" r="2.200"/></g>
-<path fill="#f3f7f9" d="M83 62h112l6 11q-9 6-18 1t-20 2-22-2-20 2-20-2-14 0zM112 82h64l3 4h-70z"/>
-<path fill="#7b4a2a" d="M296 122h100v46H296z"/><path fill="#a5683c" d="M296 122 312 96l18 26v46h-34z"/><path stroke="#5b3420" stroke-width="1.600" d="M330 130h66M330 138h66M330 146h66M330 154h66M330 162h66M300 122v46M308 108v60M316 104v64M323 114v54"/><path fill="#8f2f2a" d="M308 92h92v31h-70z"/><path fill="#c0603a" d="M362 92h38v31h-26z"/><path fill="#f3f7f9" d="M308 91h92v11q-12 5-22 0t-24 2-22-1-18-3z"/><path fill="#4a2a1a" d="M352 134h24v34h-24z"/><path stroke="#a5683c" stroke-width="2" d="m352 134 24 34m0-34-24 34"/>
-<path fill="#dfe8ee" d="M0 164q200-8 400 2v104H0z"/><path fill="#c6d5e1" d="M0 186q120-14 230 0t170-4v88H0z"/>
-<path fill="#f3f7f9" d="M84 250q-6-38 90-48t226 4v64H88z"/><path fill="url(#pond)" d="M96 250q-2-32 84-41t220 5v56H100z"/>
-<path fill="#c23b45" opacity=".28" d="M300 214h100v20h-76z"/><g fill="#ffe98a"><path opacity=".9" d="M270 232h44v3h-44z"/><path opacity=".7" d="M278 239h32v3h-32z"/><path opacity=".5" d="M266 246h38v3h-38z"/></g>
-<path fill="#5b3420" d="M196 222h5v18h-5zM228 230h5v18h-5zM250 226h5v18h-5z"/><path fill="#d0a26c" d="m168 198 20-3 72 30-26 8z"/><path fill="#8a5f36" d="m168 198 66 35v5l-66-36zM234 233l26-8v5l-26 8z"/><path stroke="#9d7444" stroke-width="1.500" d="m180 204 21-4m-9 11 22-5m-9 12 22-6m-9 13 22-6"/>
-<path fill="none" stroke="#a3b8c9" stroke-width="2" stroke-dasharray="5 4" d="M290 172q-50 6-74 20M296 176q-50 6-74 20"/><g fill="none" stroke="#58a36b" stroke-width="3" stroke-linecap="round"><path d="M112 246q-2-20-10-30M118 248v-36M124 246q2-18 9-28M150 224q-2-14-8-22M155 224v-28M160 224q2-12 7-20M372 262q-2-22-9-32M379 264v-38M386 262q2-20 9-30"/></g><path stroke="#8a5230" stroke-width="5" stroke-linecap="round" d="M118 208v9M155 192v8M379 222v9"/>
-<ellipse cx="330" cy="256" rx="24" ry="4" fill="#7fb6c9" opacity=".6"/><path fill="#1b1420" d="M310 254q20 7 40 0-4-4-9-4-1-11-11-11t-11 11q-5 0-9 4z"/><path fill="#d92b3a" d="M319 247h22v4h-22z"/>
-<g fill="#fff" opacity=".85"><circle cx="24" cy="30" r="1.800"/><circle cx="70" cy="18" r="1.500"/><circle cx="112" cy="44" r="1.800"/><circle cx="146" cy="22" r="1.500"/><circle cx="206" cy="16" r="1.800"/><circle cx="242" cy="50" r="1.500"/><circle cx="330" cy="70" r="1.800"/><circle cx="350" cy="22" r="1.500"/><circle cx="384" cy="48" r="1.800"/><circle cx="278" cy="98" r="1.500"/><circle cx="10" cy="86" r="1.500"/><circle cx="140" cy="88" r="1.500"/></g><path fill="#12382f" d="M0 246q60 4 110 24H0z"/><g fill="#0b2620"><use href="#fir" transform="translate(18 262) scale(1.250)"/><use href="#fir" transform="translate(58 272) scale(.75)"/></g>
-</svg>
-<div><h1>Mord im Forsthof</h1><p>Gutsverwalter Viktor ist tot. Finde heraus, wer wo war und wer mit ihm allein im Raum gewesen ist.</p>
+<header><img src="haus.jpg" width="1165" height="1100" alt="Der Forsthof in der Abenddämmerung, hinter den Fenstern brennt Licht"><h1>Mord im Forsthof</h1></header>
+<div><p>Gutsverwalter Viktor ist tot. Finde heraus, wer wo war und wer mit ihm allein im Raum gewesen ist.</p>
 <div id="levels"></div><button id="how" class="line">Einführung</button><button id="law">Impressum &amp; Datenschutz</button></div>
 </main>
 <main id="game" hidden>
