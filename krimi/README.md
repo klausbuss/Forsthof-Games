@@ -9,7 +9,7 @@ Gutsverwalter Viktor ist tot. Setze ihn und die Verdächtigen nach Hinweisen in 
 - jeder Fall hat genau eine Lösung und geht ohne Raten auf
 - Notizen, Zurück und Tipps
 
-Alles steckt in `index.html`, ohne eigenen Server und ohne Tracking. `icon.png` ist das Symbol für den Home-Bildschirm. Der Spielstand bleibt im Browser.
+Das Spiel steckt in `index.html`, ohne eigenen Server und ohne Tracking. `haus.jpg` ist das Startbild. `icon.png` ist das Symbol für den Home-Bildschirm. Der Spielstand bleibt im Browser.
 
 Änderungen am Rätsel-Generator (`<script id="engine">`) verändern alle Fälle. Dann auch den Speicherschlüssel `KEY` hochzählen.
 
