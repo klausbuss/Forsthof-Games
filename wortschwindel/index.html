@@ -12,7 +12,7 @@ button{background:var(--acc);color:var(--on);border:0;font-weight:600}
 button.alt{background:var(--card);color:var(--fg);border:1px solid var(--line);font-weight:400;text-align:left}
 .card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px;margin:8px 0;overflow-wrap:anywhere}
 .real{border:2px solid var(--acc)}small{opacity:.7}
-table{width:100%;border-collapse:collapse;margin:8px 0;font-size:.9rem}td,th{border-bottom:1px solid var(--line);padding:6px 4px;text-align:left;overflow-wrap:anywhere}.row{display:flex;gap:8px}.row button{text-align:center}.pic{display:block;width:100%;height:auto;border-radius:10px;border:3px double var(--line)}#qr{background:#fff;padding:12px;width:200px;margin:12px auto}
+table{width:100%;border-collapse:collapse;margin:8px 0;font-size:.9rem}td,th{border-bottom:1px solid var(--line);padding:6px 4px;text-align:left;overflow-wrap:anywhere}.row{display:flex;gap:8px}.row button{text-align:center}.pic{display:block;width:100%;height:auto;border-radius:10px;border:3px double var(--line)}.home{display:inline-block;margin:0 0 10px;color:var(--acc)}#qr{background:#fff;padding:12px;width:200px;margin:12px auto}
 </style></head><body><main id="app"></main>
 <footer style="max-width:480px;margin:auto;padding:0 16px 24px;font-size:.85rem"><details><summary>Impressum &amp; Datenschutz</summary>
 <p>Impressum: siehe <a href="../">Forsthof Games</a>.</p>
@@ -99,7 +99,10 @@ peer.on("error",e=>{msg=e.type==="peer-unavailable"?"Spiel nicht gefunden. Ist d
 function send(m){if(isHost)handle(myId,m);else if(conn&&conn.open)conn.send(m);else join()}
 
 /* ---- Anzeige ---- */
-let showStats=false;
+let showStats=false,endSure=false;
+function home(){const a=el("a","← Forsthof Games");a.href="../";a.className="home"}
+function endGame(){H.phase="end";publish();store.set("ws-host",null)}
+function again(){H.players.forEach(p=>{p.s=0;p.hit=0;p.fool=0});H.round=0;H.used=[];H.phase="lobby";publish()}
 function stats(){const t=el("table"),row=(c,tag)=>{const r=t.insertRow();c.forEach(x=>{const d=document.createElement(tag||"td");d.textContent=x;r.append(d)})};
 row(["Platz","Name","Richtig","Rein­gelegt","Punkte"],"th");const l=[...V.players].sort((a,b)=>b.s-a.s);l.forEach(p=>row([l.findIndex(q=>q.s===p.s)+1,p.n,p.hit,p.fool,p.s]))}
 function start(create){if(!name.trim()){msg="Bitte deinen Namen eingeben.";return render()}store.set("ws-name",name);if(create)host();else join()}
@@ -107,10 +110,11 @@ function input(tag,value,ph,set){const f=el(tag);f.value=value;f.placeholder=ph;
 function banner(){const i=el("img");i.src="bild.svg";i.alt="Alte Lexikonbände, ein aufgeschlagenes Buch und eine Lupe";i.className="pic"}
 function render(){const key=V?V.phase+V.round:"start";if(key!==shown){shown=key;draft="";scrollTo(0,0)}
 const a=document.activeElement,keep=a&&a.id==="draft"?a.selectionStart:null;app.textContent="";if(msg)el("div",msg,"card");
-if(!V){banner();el("h1","Wortschwindel");el("p","Spielcode: FORSTHOF");input("input",name,"Dein Name",v=>name=v).maxLength=20;
+if(!V){home();banner();el("h1","Wortschwindel");el("p","Spielcode: FORSTHOF");input("input",name,"Dein Name",v=>name=v).maxLength=20;
 btn("Mitspielen",()=>start(false));
 btn("Neues Spiel als Master eröffnen",()=>start(true),"alt");const old=store.get("ws-host");if(old&&name)btn("Mein letztes Spiel fortsetzen",()=>host(old),"alt");return}
 if(!isHost&&conn&&!conn.open)btn("Neu verbinden",join);
+if(V.phase==="end"){banner();const top=Math.max(0,...V.players.map(p=>p.s));el("h2","Spiel beendet");const w=V.players.filter(p=>p.s===top).map(p=>p.n);if(top)el("h1","Gewonnen: "+w.join(" & "));el("small",V.round+" Runde(n)");stats();if(isHost)btn("Neues Spiel mit denselben Leuten",again);else el("p","Danke fürs Mitspielen!");home();return}
 if(isHost&&V.round){btn(showStats?"Zwischenstand ausblenden":"Zwischenstand",()=>{showStats=!showStats;render()},"alt");if(showStats){el("small","Nach "+(V.phase==="result"?V.round:V.round-1)+" Runde(n)");stats()}}
 const me=V.players.find(p=>p.id===V.you),wait=V.players.filter(p=>!p.done).map(p=>p.n).join(", ");
 if(V.phase==="lobby"){banner();el("small","Spielcode");el("h1",V.code);const url=location.href.split("#")[0];
@@ -134,6 +138,8 @@ if(isHost){V.opts.forEach((o,n)=>el("div",(n+1)+". "+o.t+" – "+(o.real?"ECHT":
 el("h1","Punkte");el("p","Vorschlag ist schon eingetragen, du kannst ihn ändern.");
 V.players.forEach(p=>{el("div",p.n+": "+p.s,"card");const r=el("div");r.className="row";[["−1",-1],["+1",1]].forEach(([t,d])=>r.append(btn(t,()=>give(p.id,d),"alt")))});btn("Nächstes Wort",toChoose)}
 else{const real=V.opts.find(o=>o.real);el("div","Echt ist: "+real.t,"card real");el("h1","Punktestand");[...V.players].sort((x,y)=>y.s-x.s).forEach(p=>el("div",p.n+": "+p.s,"card"))}}}
+const draw=render;
+render=function(){draw();if(isHost&&V&&V.phase!=="end"&&V.phase!=="lobby")btn(endSure?"Wirklich beenden? Nochmal tippen":"Spiel beenden",()=>{if(endSure){endSure=false;endGame()}else{endSure=true;render();setTimeout(()=>{if(endSure){endSure=false;render()}},4000)}},"alt")};
 document.addEventListener("visibilitychange",()=>{if(!document.hidden&&!isHost&&V&&conn&&!conn.open)join()});
 render();
 </script></body></html>
